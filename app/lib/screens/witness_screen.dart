@@ -16,11 +16,15 @@ import '../services/device.dart';
 import '../services/plate_detector.dart';
 import '../services/plate_reader.dart';
 import '../services/plate_recognizer.dart';
+import '../services/auto_scan.dart';
 import '../services/witness.dart';
+import '../services/visual_jolt.dart';
+import '../services/witness_notify.dart';
 import '../services/witness_report.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import 'crash_screen.dart';
 import 'plate_scan_screen.dart';
 
 /// Witness mode: the phone watches from a parked car. Our plate detector and
@@ -46,6 +50,9 @@ class _WitnessScreenState extends State<WitnessScreen> {
   StreamSubscription<UserAccelerometerEvent>? _accel;
   final _memory = SightingMemory();
   final _bumps = BumpDetector(level: BumpLevel.firm);
+  final _told = PlateMemory();
+  bool _telling = false;
+  final _jolt = JoltDetector();
 
   List<PlateBox> _boxes = const [];
   List<String?> _read = const []; // what each box says, when it could be read
@@ -67,6 +74,7 @@ class _WitnessScreenState extends State<WitnessScreen> {
   void initState() {
     super.initState();
     ScreenAwake.keep(true);
+    WitnessSettings.load();
     _start();
     _accel = userAccelerometerEventStream(samplingPeriod: SensorInterval.gameInterval).listen(_onMotion, onError: (Object e) {
       debugPrint('no accelerometer: $e');
@@ -113,6 +121,12 @@ class _WitnessScreenState extends State<WitnessScreen> {
 
   Future<void> _onFrame(CameraImage img, int rotation) async {
     final now = DateTime.now();
+    // Cheap enough for every frame: has the picture just lurched?
+    try {
+      _jolt.feed(lumaGrid(img.planes[0].bytes, width: img.width, height: img.height, rowStride: img.planes[0].bytesPerRow), now);
+    } catch (e) {
+      debugPrint('jolt check failed: $e');
+    }
     if (_busy || _detector == null || now.difference(_lastRun).inMilliseconds < 300) return;
     _busy = true;
     _lastRun = now;
@@ -197,14 +211,44 @@ class _WitnessScreenState extends State<WitnessScreen> {
     } catch (e) {
       debugPrint('witness frames not saved: $e');
     }
-    final incident = Incident(at: at, peakG: _peak, plates: plates, photos: photos, manual: _manual);
+    final crash = looksLikeCrash(peakG: _peak, bumpAt: at, joltAt: _jolt.lastJolt, manual: _manual);
+    final incident = Incident(at: at, peakG: _peak, plates: plates, photos: photos, manual: _manual, crash: crash);
     await WitnessLog.add(incident);
+    if (!mounted) return;
+    if (!crash && WitnessSettings.autoTell.value && plates.isNotEmpty) await _tellOwners(incident);
     if (!mounted) return;
     setState(() {
       _bumpAt = null;
       _bumpFrame = null;
     });
-    push(context, IncidentScreen(incident));
+    if (crash) {
+      // The countdown comes first; owners are told only when nobody cancels it.
+      push(context, CrashScreen(incident, tellOwners: () async {
+        if (WitnessSettings.autoTell.value && plates.isNotEmpty) await _tellOwners(incident);
+      }));
+    } else {
+      push(context, IncidentScreen(incident));
+    }
+  }
+
+  /// Messages the owners of the plates around the bump who are on Connect.
+  Future<void> _tellOwners(Incident incident) async {
+    final app = AppScope.read(context);
+    String norm(String s) => s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    setState(() => _telling = true);
+    try {
+      final notices = await tellNearbyOwners(
+        incident,
+        own: {for (final v in app.vehicles) norm(v.regNumber)},
+        lookup: app.findTagByPlate,
+        send: (plate, code, kind, note) => app.sendPlateAlert(plate: plate, code: code, kind: kind, note: note),
+        memory: _told,
+      ).timeout(const Duration(seconds: 20), onTimeout: () => const []);
+      incident.told.addAll([for (final n in notices) if (n.result == NoticeResult.told) n.plate]);
+      if (incident.told.isNotEmpty) await WitnessLog.save();
+    } finally {
+      if (mounted) setState(() => _telling = false);
+    }
   }
 
   @override
@@ -271,6 +315,18 @@ class _WitnessScreenState extends State<WitnessScreen> {
                         ),
                       ]),
                     ),
+                    ValueListenableBuilder<bool>(
+                      valueListenable: WitnessSettings.autoTell,
+                      builder: (_, on, _) => SwitchListTile(
+                        value: on,
+                        onChanged: WitnessSettings.setAutoTell,
+                        title: Text(tr('Tell nearby owners automatically'), style: DLText.body.copyWith(color: DL.onDark)),
+                        subtitle: Text(
+                          tr('After a bump, the owner of any plate in view who is on Connect gets a message. Cars that are not on Connect are never contacted.'),
+                          style: DLText.small.copyWith(color: DL.onDarkMuted),
+                        ),
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                       child: Row(children: [
@@ -291,7 +347,7 @@ class _WitnessScreenState extends State<WitnessScreen> {
                       child: SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
-                          onPressed: _bumpAt != null ? null : () => _onBump(0, manual: true),
+                          onPressed: _bumpAt != null || _telling ? null : () => _onBump(0, manual: true),
                           icon: const Icon(Icons.flag_outlined),
                           label: Text(tr('Mark this moment')),
                         ),
@@ -400,6 +456,7 @@ class IncidentScreen extends StatelessWidget {
                       Text(p.plate, style: DLText.numeral.copyWith(fontSize: 22)),
                       const SizedBox(height: 4),
                       Text(tr('Read in {n} frames', {'n': p.count}), style: DLText.small),
+                      if (incident.told.contains(p.plate)) Text(tr('Owner told automatically'), style: DLText.small.copyWith(color: DL.success, fontWeight: FontWeight.w700)),
                     ]),
                   ),
                   TextButton(onPressed: () => push(context, PlateScanScreen(plate: p.plate)), child: Text(tr('Reach the owner'))),

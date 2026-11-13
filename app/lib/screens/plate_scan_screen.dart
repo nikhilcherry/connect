@@ -9,8 +9,7 @@ import '../data/app_state.dart';
 import '../l10n.dart';
 import '../main.dart';
 import '../services/plate_reader.dart';
-import '../services/damage_detector.dart';
-import '../services/plate_detector.dart';
+import '../services/scene_situation.dart';
 import '../services/situation.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -137,19 +136,7 @@ class _PlateScanScreenState extends State<PlateScanScreen> {
     final shot = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1280, imageQuality: 80);
     if (shot == null || !mounted) return;
     setState(() => _analysing = true);
-    Situation? s;
-    try {
-      // Our damage detector first: if it sees damage, say what. Otherwise the scene labeller.
-      final px = await Pixels.fromFile(File(shot.path), maxSide: 1600);
-      final found = await (await DamageDetector.load()).detect(px);
-      s = situationFromDamage(found,
-          label: (t) => tr(t.label), draft: (what) => tr('I can see damage on your car: {what}.', {'what': what}));
-    } catch (_) {}
-    if (s == null) {
-      try {
-        s = await readSituation(File(shot.path));
-      } catch (_) {}
-    }
+    final s = await situationOfPhoto(File(shot.path));
     if (mounted) {
       setState(() {
         _situation = s;

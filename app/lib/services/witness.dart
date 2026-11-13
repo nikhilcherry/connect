@@ -152,7 +152,7 @@ class BumpDetector {
 
 /// What the phone recorded around one bump.
 class Incident {
-  Incident({required this.at, required this.peakG, required this.plates, this.photos = const [], this.manual = false});
+  Incident({required this.at, required this.peakG, required this.plates, this.photos = const [], this.manual = false, this.crash = false, List<String>? told}) : told = told ?? [];
   final DateTime at;
   final double peakG;
   final List<PlateCandidate> plates;
@@ -162,6 +162,12 @@ class Incident {
 
   /// Marked by hand rather than felt.
   final bool manual;
+
+  /// The bump was hard enough, or the picture lurched enough, to be a crash.
+  final bool crash;
+
+  /// Plates whose owners Connect messaged automatically after this bump.
+  final List<String> told;
 
   /// How long before the bump the plates are taken from, and how long after:
   /// a car is in view before it hits, and shows its other plate as it leaves.
@@ -173,6 +179,8 @@ class Incident {
         'plates': [for (final p in plates) p.toJson()],
         'photos': photos,
         'manual': manual,
+        'crash': crash,
+        'told': told,
       };
 
   factory Incident.fromJson(Map<String, dynamic> j) => Incident(
@@ -181,6 +189,8 @@ class Incident {
         plates: [for (final p in j['plates'] as List) PlateCandidate.fromJson(p as Map<String, dynamic>)],
         photos: (j['photos'] as List).cast<String>(),
         manual: j['manual'] as bool? ?? false,
+        crash: j['crash'] as bool? ?? false,
+        told: (j['told'] as List?)?.cast<String>().toList(),
       );
 }
 
@@ -205,6 +215,12 @@ class WitnessLog {
     } catch (e) {
       debugPrint('witness log not saved: $e');
     }
+  }
+
+  /// Writes the log again after an incident was changed (owners told).
+  static Future<void> save() async {
+    incidents.value = [...incidents.value];
+    await _save();
   }
 
   static Future<void> add(Incident i) async {

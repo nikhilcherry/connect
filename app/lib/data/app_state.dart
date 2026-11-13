@@ -578,6 +578,24 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Sends the owner of the car with this plate a message, the way a scan of
+  /// its sticker would. [kind] is one of the scan function's KINDS. Sent from
+  /// the live camera view, so the same plate within ten minutes is one alert
+  /// (the server drops the repeat). Throws on a refusal or no signal.
+  Future<void> sendPlateAlert({required String plate, required String code, required String kind, String? note}) async {
+    final window = DateTime.now().toUtc().millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute ~/ 10;
+    await _db.functions.invoke('scan', body: {
+      'action': 'alert',
+      'code': code,
+      'plate_last4': plate.substring(plate.length - 4),
+      'kind': kind,
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+      'lang': L10n.lang.value.code,
+      'ref': 'live-$plate-$window',
+      'via': 'tag',
+    });
+  }
+
   /// RC details for a plate from the server's licensed provider. Without a
   /// provider token, or with no signal, falls back to demo data so the flow
   /// still runs. Never includes the owner's name from the server.
