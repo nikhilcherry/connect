@@ -72,7 +72,13 @@ Cars get blocked in basements, and basements have no signal. Three things keep C
 
 ### Witness mode
 
-Safety → *Witness mode*: leave a phone on the dashboard of a parked car. Our plate detector and reader run on its camera and the last minute and a half of plates is kept in memory. When the phone feels a bump it writes down the plates in view just before and after, two frames, the time and the force. From that record you can reach the other car's owner through Connect, or save a PDF. Nothing leaves the phone. The camera only runs while the screen is on, so this is a mode for a phone left in the car, not a background service.
+Safety → *Witness mode*: leave a phone on the dashboard of a parked car. Our plate detector and reader run on its camera and the last minute and a half of plates is kept in memory. When the phone feels a bump it writes down the plates in view just before and after, two frames, the time and the force. From that record you can reach the other car's owner through Connect, or save a PDF. The camera only runs while the screen is on, so this is a mode for a phone left in the car, not a background service.
+
+**Auto-messaging** (switch on the Witness screen, on by default). After a bump the phone asks Connect which of those plates are Connect cars and sends each owner (at most three, never your own car, never the same car twice in ten minutes) a neutral message: *"My car felt a bump at 3:05 PM, and yours was in view. Could you check it, or get in touch?"* The server alerts that car's owner and family; the sender never learns who they are. Cars not on Connect are never contacted. Only the plate text of a Connect car leaves the phone; the photos stay.
+
+**Crash detection from the camera.** Every camera frame is reduced to a coarse brightness grid; a sudden jump far above the scene's usual change is a "jolt" (`visual_jolt.dart`). A bump is a crash when the phone felt 4 g or more, or 1.8 g or more with a jolt within 2 seconds; a bump marked by hand never is. A crash opens a 15-second cancel countdown (a dropped phone feels the same). If nobody cancels, the emergency contacts get the SOS text with the location, the owners of Connect cars in view get *"My car was in a crash at …"*, and the screen lists your own contacts and family with call buttons. The thresholds are untested on real crash footage.
+
+**Live plate view** scans by itself: hold a plate steady and the phone reads it, looks it up, works out from the same photo what to say (damage, a blocked gate, a tow truck) and sends after a 5-second cancellable countdown. With nothing obvious in the photo it asks you to pick a reason instead of sending.
 
 ---
 

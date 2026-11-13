@@ -53,6 +53,7 @@ class _WitnessScreenState extends State<WitnessScreen> {
   final _told = PlateMemory();
   bool _telling = false;
   final _jolt = JoltDetector();
+  bool _crashOpen = false;
 
   List<PlateBox> _boxes = const [];
   List<String?> _read = const []; // what each box says, when it could be read
@@ -223,9 +224,12 @@ class _WitnessScreenState extends State<WitnessScreen> {
     });
     if (crash) {
       // The countdown comes first; owners are told only when nobody cancels it.
+      // One crash screen at a time: the shaking after an impact is not a second crash.
+      if (_crashOpen) return;
+      _crashOpen = true;
       push(context, CrashScreen(incident, tellOwners: () async {
         if (WitnessSettings.autoTell.value && plates.isNotEmpty) await _tellOwners(incident);
-      }));
+      })).whenComplete(() => _crashOpen = false);
     } else {
       push(context, IncidentScreen(incident));
     }
@@ -237,14 +241,17 @@ class _WitnessScreenState extends State<WitnessScreen> {
     String norm(String s) => s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
     setState(() => _telling = true);
     try {
-      final notices = await tellNearbyOwners(
+      await tellNearbyOwners(
         incident,
         own: {for (final v in app.vehicles) norm(v.regNumber)},
         lookup: app.findTagByPlate,
         send: (plate, code, kind, note) => app.sendPlateAlert(plate: plate, code: code, kind: kind, note: note),
         memory: _told,
+        // recorded as each one lands, so a slow network never loses who was told
+        onNotice: (n) {
+          if (n.result == NoticeResult.told) incident.told.add(n.plate);
+        },
       ).timeout(const Duration(seconds: 20), onTimeout: () => const []);
-      incident.told.addAll([for (final n in notices) if (n.result == NoticeResult.told) n.plate]);
       if (incident.told.isNotEmpty) await WitnessLog.save();
     } finally {
       if (mounted) setState(() => _telling = false);
@@ -471,7 +478,9 @@ class IncidentScreen extends StatelessWidget {
             label: Text(tr('Save record as PDF')),
           ),
           const SizedBox(height: 16),
-          FootNote(tr('Plates are read by a model on this phone and can be wrong: check them against the photos. Nothing here has left the phone.')),
+          FootNote(incident.told.isEmpty
+              ? tr('Plates are read by a model on this phone and can be wrong: check them against the photos. Nothing here has left the phone.')
+              : tr('Plates are read by a model on this phone and can be wrong: check them against the photos. Only the plates of Connect cars that were messaged have left the phone.')),
         ])),
       ),
     );

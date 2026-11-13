@@ -465,6 +465,7 @@
  "Plate: {p}": "प्लेट: {p}",
  "Plate: {p} (check it)": "प्लेट: {p} (जाँच लें)",
  "Plates are read by a model on this phone and can be wrong: check them against the photos. Nothing here has left the phone.": "नंबर प्लेटें इसी फ़ोन पर चलने वाला मॉडल पढ़ता है और वे ग़लत हो सकती हैं: फ़ोटो से मिलाकर देखें। यहाँ की कोई भी चीज़ फ़ोन से बाहर नहीं गई है।",
+ "Plates are read by a model on this phone and can be wrong: check them against the photos. Only the plates of Connect cars that were messaged have left the phone.": "प्लेट इस फ़ोन पर एक मॉडल पढ़ता है और ग़लत हो सकता है: फ़ोटो से मिलाकर देखें। सिर्फ़ उन Connect गाड़ियों की प्लेट फ़ोन से बाहर गई हैं जिन्हें संदेश भेजा गया।",
  "Plates in view around that moment": "उस समय आसपास दिखी नंबर प्लेटें",
  "Point the camera at a number plate": "कैमरा किसी नंबर प्लेट की ओर करें",
  "Point the camera at any number plate; the reading happens on this phone": "किसी भी नंबर प्लेट पर कैमरा करें; पढ़ना इसी फ़ोन पर होता है",

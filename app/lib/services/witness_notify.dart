@@ -65,31 +65,37 @@ Future<List<OwnerNotice>> tellNearbyOwners(
   required Future<void> Function(String plate, String code, String kind, String note) send,
   required PlateMemory memory,
   int max = 3,
+  void Function(OwnerNotice)? onNotice,
 }) async {
   final out = <OwnerNotice>[];
+  void add(OwnerNotice n) {
+    out.add(n);
+    onNotice?.call(n);
+  }
+
   for (final c in incident.plates.take(max)) {
     final plate = c.plate;
     if (own.contains(plate)) {
-      out.add(OwnerNotice(plate, NoticeResult.ownCar));
+      add(OwnerNotice(plate, NoticeResult.ownCar));
       continue;
     }
     if (memory.has(plate)) {
-      out.add(OwnerNotice(plate, NoticeResult.alreadyTold));
+      add(OwnerNotice(plate, NoticeResult.alreadyTold));
       continue;
     }
     try {
       final code = await lookup(plate);
       if (code == null) {
-        out.add(OwnerNotice(plate, NoticeResult.notOnConnect));
+        add(OwnerNotice(plate, NoticeResult.notOnConnect));
         continue;
       }
       memory.add(plate);
       await send(plate, code, 'accident', incident.crash ? crashMessage(incident.at) : bumpMessage(incident.at));
-      out.add(OwnerNotice(plate, NoticeResult.told));
+      add(OwnerNotice(plate, NoticeResult.told));
     } catch (e) {
       memory.forget(plate);
       debugPrint('witness could not tell $plate: $e');
-      out.add(OwnerNotice(plate, NoticeResult.failed));
+      add(OwnerNotice(plate, NoticeResult.failed));
     }
   }
   return out;
