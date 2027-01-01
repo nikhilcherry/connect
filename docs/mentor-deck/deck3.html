@@ -1,0 +1,112 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Connect</title>
+<style>
+@page{size:1280px 720px;margin:0}
+:root{--paper:#F4F2EC;--ink:#14102E;--mut:#6B6785;--v:#5A45C9;--line:#DAD6CB}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Manrope,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s{width:1280px;height:720px;position:relative;overflow:hidden;background:var(--paper);page-break-after:always;padding:80px 96px}
+.k{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:28px}
+h1{font-size:150px;font-weight:700;letter-spacing:-.05em;line-height:1}
+h2{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.08;max-width:900px}
+p{font-size:22px;line-height:1.55;color:var(--mut);max-width:620px}
+p b{color:var(--ink);font-weight:600}
+.pg{position:absolute;right:96px;bottom:44px;font-size:13px;color:var(--mut)}
+.ft{position:absolute;left:96px;bottom:44px;font-size:13px;color:var(--mut)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--v);margin-right:10px}
+.row{display:flex;gap:40px;padding:22px 0;border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row .a{width:260px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.row p{font-size:19px;max-width:700px}
+.phone{position:absolute;border-radius:34px;border:8px solid var(--ink);overflow:hidden;background:#000}
+.phone img{display:block;height:100%}
+</style></head><body>
+
+<section class="s">
+<div class="k">iQOO Hackathon · Mobility</div>
+<h1 style="margin-top:130px">Connect</h1>
+<p style="margin-top:28px;font-size:28px;color:var(--ink);max-width:700px;line-height:1.35">Reach any car's owner without either of you sharing a phone number.</p>
+<div class="ft">Nikhil · NMIT</div>
+</section>
+
+<section class="s">
+<div class="k"><span class="dot"></span>Works with no signal</div>
+<h2>Blocked in a basement? The phone talks to other phones using sound.</h2>
+<img src="spec_light.png" style="position:absolute;left:0;top:330px;width:1280px;height:320px;opacity:.95">
+<p style="position:absolute;left:96px;top:256px;font-size:18px">It sends the car's plate and the problem as a short burst most people can't hear.</p>
+<div class="ft" style="bottom:30px">A real recording from our test phone. Each blob is part of the message.</div>
+<div class="pg" style="bottom:30px">2</div>
+</section>
+
+<section class="s">
+<div class="k"><span class="dot"></span>Our own models</div>
+<h2>We trained our own models for Indian plates and damage.</h2>
+<div style="margin-top:56px">
+<div class="row"><div class="a">Reading plates</div><p>Our reader got more plates right than the off-the-shelf reader we compared it with.</p></div>
+<div class="row"><div class="a">Finding plates</div><p>Got a lot better once we trained on close-up, dirty, worn plates, which is what people actually photograph.</p></div>
+<div class="row"><div class="a">Damage check</div><p>Spots dents, scratches, cracks and broken glass, then gives a rough repair range. An estimate, never a quote.</p></div>
+</div>
+<div class="ft" style="bottom:30px">All of it runs on the phone, offline. We tested on small sets of real photos, so we call this promising, not proven.</div>
+<div class="pg" style="bottom:30px">3</div>
+</section>
+
+<section class="s">
+<div class="phone" style="left:96px;top:70px;height:580px"><img src="live-plate.png"></div>
+<div style="position:absolute;left:520px;top:80px;width:660px">
+<div class="k"><span class="dot"></span>No sticker needed</div>
+<h2>Point the camera at the plate.</h2>
+<p style="margin-top:28px">The phone finds the plate live, reads it, and opens a private chat with the owner if they're on Connect.</p>
+<p style="margin-top:20px">If two accounts claim the same plate, it returns nothing, so nobody gets someone else's messages. Nothing is uploaded while you look around.</p>
+</div>
+<div class="pg">4</div>
+</section>
+
+<section class="s">
+<div class="k"><span class="dot"></span>The basics</div>
+<h2>Two people talk. Neither learns who the other is.</h2>
+<svg style="position:absolute;left:96px;top:290px;font-family:Manrope,sans-serif" width="1088" height="150" viewBox="0 0 1088 150">
+<g fill="none" stroke="#14102E" stroke-width="1.5">
+<rect x="0.75" y="20" width="300" height="110" rx="14"/><rect x="394" y="20" width="300" height="110" rx="14" fill="#14102E"/><rect x="787" y="20" width="300" height="110" rx="14"/>
+<line x1="301" y1="75" x2="394" y2="75"/><line x1="694" y1="75" x2="787" y2="75"/></g>
+<text x="24" y="66" font-size="24" font-weight="700" fill="#14102E">Person at the car</text><text x="24" y="98" font-size="17" fill="#6B6785">scans the QR, no app needed</text>
+<text x="418" y="66" font-size="24" font-weight="700" fill="#fff">One secure door</text><text x="418" y="98" font-size="17" fill="#C4BFDE">checks they are really there</text>
+<text x="811" y="66" font-size="24" font-weight="700" fill="#14102E">Owner and family</text><text x="811" y="98" font-size="17" fill="#6B6785">everyone sees who is on it</text></svg>
+<p style="position:absolute;left:96px;top:500px;width:520px;font-size:19px"><b>A stranger sees</b> the car's colour and model, and the owner's replies.</p>
+<p style="position:absolute;left:664px;top:500px;width:520px;font-size:19px"><b>They never see</b> a name, number, address or the plate. Personal logs stay on the owner's phone.</p>
+<div class="pg">5</div>
+</section>
+
+<section class="s">
+<div class="k"><span class="dot"></span>Around the car</div>
+<h2>It keeps helping when you're away.</h2>
+<div style="margin-top:44px">
+<div class="row"><div class="a">Witness mode</div><p>Leave a phone on the dashboard. If someone bumps the car, it saves the plates it saw so you can find them.</p></div>
+<div class="row"><div class="a">Drive Mode</div><p>Detects crashes, gives one-tap emergency calls and lets family follow a trip. It also spots potholes and unsafe riding on the road ahead.</p></div>
+<div class="row"><div class="a">Many languages</div><p>English, Hindi, Kannada and Tamil. Messages are translated on the phone, so both people read their own language.</p></div>
+<div class="row"><div class="a">Offline first</div><p>The app opens on your car and alerts even with no signal, and the same alert never arrives twice.</p></div>
+</div>
+<div class="pg">6</div>
+</section>
+
+<section class="s">
+<div class="k"><span class="dot"></span>Where we are</div>
+<h2>Honest status.</h2>
+<div style="display:flex;gap:80px;margin-top:56px">
+<div style="flex:1"><div style="font-size:26px;font-weight:700;margin-bottom:16px">Working</div>
+<p style="font-size:20px">The chat, the tags, the plate finder, the damage check, Drive Mode and Witness mode on the emulator, and the sound link on real iQOO phones. Free to run.</p></div>
+<div style="flex:1"><div style="font-size:26px;font-weight:700;margin-bottom:16px">Still to prove</div>
+<p style="font-size:20px">Two phones answering each other live in a real basement. Witness mode on a real car. Plate reading on worn two-wheeler plates, which is still our weak spot.</p></div>
+</div>
+<div class="pg">7</div>
+</section>
+
+<section class="s">
+<div class="k"><span class="dot"></span>Your advice</div>
+<h2 style="font-size:60px">What would you do next?</h2>
+<div style="margin-top:56px;max-width:900px">
+<div class="row"><div class="a" style="width:60px;color:var(--v)">1</div><p style="font-size:24px;color:var(--ink)">Start with housing societies, or sell tags through insurers and dealers?</p></div>
+<div class="row"><div class="a" style="width:60px;color:var(--v)">2</div><p style="font-size:24px;color:var(--ink)">Is the sound link a product for dead zones, or just a feature?</p></div>
+<div class="row"><div class="a" style="width:60px;color:var(--v)">3</div><p style="font-size:24px;color:var(--ink)">How do we collect more real plate photos without privacy trouble?</p></div>
+</div>
+<div class="pg">8</div>
+</section>
+</body></html>

@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Connect – mentor deck</title>
+<style>
+@page{size:1280px 720px;margin:0}
+:root{--paper:#F4F2EC;--ink:#14102E;--mut:#6B6785;--v:#5A45C9;--vl:#B7ACFF;--amb:#E8590C;--ok:#16775B}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Manrope,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s{width:1280px;height:720px;position:relative;overflow:hidden;background:var(--paper);page-break-after:always}
+.d{background:#0F0C26;color:#fff}
+.n{position:absolute;left:64px;top:44px;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--v)}
+.d .n{color:var(--vl)}
+.pg{position:absolute;right:64px;top:44px;font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.1em}
+.h{position:absolute;left:64px;font-weight:800;letter-spacing:-.035em;line-height:.98}
+.t{position:absolute;font-size:21px;line-height:1.5;color:var(--mut)}
+.d .t{color:#B9B4DA}
+.t b{color:var(--ink)}.d .t b{color:#fff}
+.num{font-weight:800;letter-spacing:-.04em;line-height:.9}
+.small{position:absolute;font-size:14px;line-height:1.5;color:var(--mut)}
+.d .small{color:#8C86B5}
+.phone{position:absolute;border-radius:36px;border:9px solid #0F0C26;overflow:hidden;background:#000;box-shadow:0 30px 60px #14102e44}
+.phone img{display:block;height:100%;width:auto}
+.rule{position:absolute;height:2px;background:var(--ink)}
+</style></head><body>
+
+<!-- 1 COVER -->
+<section class="s d">
+<div class="n">iQOO Hackathon · Mobility</div>
+<div class="h" style="top:150px;font-size:210px;letter-spacing:-.06em">Connect</div>
+<div class="h" style="top:395px;font-size:48px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--vl)">A car you can reach.<br>A number nobody gets.</div>
+<div class="t" style="left:64px;top:560px;width:760px;font-size:20px">Private chat through a windshield QR. Our own sound modem for dead zones.<br>Three models we trained, running on the phone. ₹0 a month.</div>
+<div class="small" style="left:64px;bottom:40px">Nikhil · NMIT &nbsp;·&nbsp; github.com/nikhilcherry/connect</div>
+<div style="position:absolute;right:-40px;top:-60px;width:520px;height:520px;border-radius:50%;border:2px solid #3A3470"></div>
+<div style="position:absolute;right:20px;top:0px;width:400px;height:400px;border-radius:50%;border:2px solid #4B40A0"></div>
+<div style="position:absolute;right:80px;top:60px;width:280px;height:280px;border-radius:50%;border:2px solid var(--vl)"></div>
+</section>
+
+<!-- 2 SOUND -->
+<section class="s d">
+<img src="spec1.png" style="position:absolute;left:0;top:262px;width:1280px;height:448px">
+<div style="position:absolute;inset:0;background:linear-gradient(#0F0C26 0,#0F0C26 36%,#0F0C2600 62%,#0F0C2600 85%,#0F0C26cc 100%)"></div>
+<div class="n">01 · Say it with sound</div><div class="pg">2 / 8</div>
+<div class="h" style="top:92px;font-size:60px;width:1150px">A basement has no signal.<br>So the phone speaks through the air.</div>
+<div class="t" style="left:64px;top:238px;width:600px;font-size:17px">Real recording: an iQOO 15's speaker, heard by a laptop microphone on a desk. Each blob is one burst of our modem.</div>
+<div style="position:absolute;left:64px;top:392px;width:1152px;border-top:1.5px dashed #ffffff66"></div>
+<div style="position:absolute;left:64px;top:486px;width:1152px;border-top:1.5px dashed #ffffff66"></div>
+<div class="small" style="left:1130px;top:368px;color:#fff;font-weight:700">19.7 kHz</div>
+<div class="small" style="left:1130px;top:462px;color:#fff;font-weight:700">18.0 kHz</div>
+<div class="small" style="left:64px;top:500px;color:#fff;font-size:16px;max-width:420px;line-height:1.35">Above what people hear.<br>Plate and reason, CRC-checked.</div>
+<div style="position:absolute;left:64px;bottom:30px;display:flex;gap:56px;align-items:flex-end;background:#0F0C26cc;padding:14px 20px 0 0;border-radius:12px">
+<div><div class="num" style="font-size:78px;color:#fff">12/12</div><div class="small" style="position:static;color:#C4BFDE;margin-top:6px">frames decoded at full volume and −20 dB</div></div>
+<div><div class="num" style="font-size:78px;color:#fff">3/3</div><div class="small" style="position:static;color:#C4BFDE;margin-top:6px">self-test on a second iQOO 15</div></div>
+<div class="small" style="position:static;color:#C4BFDE;max-width:360px">Any Connect phone nearby carries the alert and delivers it when it is back online. Phone-to-phone live exchange: not run yet.</div>
+</div>
+</section>
+
+<!-- 3 MODELS -->
+<section class="s">
+<div class="n">02 · Our own models</div><div class="pg">3 / 8</div>
+<div class="h" style="top:92px;font-size:64px;width:1100px">We trained them, then tested on<br>real Indian plates.</div>
+
+<div style="position:absolute;left:64px;top:250px;width:1152px">
+ <div style="display:flex;align-items:center;margin-bottom:24px">
+  <div style="width:250px;font-weight:700;font-size:20px">Reading a plate<div class="small">exact match, 150 held-out plates</div></div>
+  <div style="flex:1">
+   <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px"><div style="height:40px;width:607px;background:var(--v);border-radius:6px"></div><span class="num" style="font-size:40px;color:var(--v)">60.7%</span><span style="font-weight:700">ours</span></div>
+   <div style="display:flex;align-items:center;gap:14px"><div style="height:40px;width:493px;background:#CFCBE3;border-radius:6px"></div><span class="num" style="font-size:40px;color:var(--mut)">49.3%</span><span style="color:var(--mut)">ML Kit + same repair rules</span></div>
+  </div></div>
+ <div style="display:flex;align-items:center;margin-bottom:24px">
+  <div style="width:250px;font-weight:700;font-size:20px">Finding a plate<div class="small">mAP50, 47 real phone photos</div></div>
+  <div style="flex:1">
+   <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px"><div style="height:40px;width:732px;background:var(--v);border-radius:6px"></div><span class="num" style="font-size:40px;color:var(--v)">0.73</span><span style="font-weight:700">after our close-up data</span></div>
+   <div style="display:flex;align-items:center;gap:14px"><div style="height:40px;width:643px;background:#CFCBE3;border-radius:6px"></div><span class="num" style="font-size:40px;color:var(--mut)">0.64</span><span style="color:var(--mut)">before</span></div>
+  </div></div>
+ <div style="display:flex;align-items:center">
+  <div style="width:250px;font-weight:700;font-size:20px">Whole pipeline<div class="small">right plate first, 44 real photos</div></div>
+  <div style="flex:1">
+   <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px"><div style="height:40px;width:625px;background:var(--v);border-radius:6px"></div><span class="num" style="font-size:40px;color:var(--v)">25</span><span style="font-weight:700">ours merged with ML Kit</span></div>
+   <div style="display:flex;align-items:center;gap:14px"><div style="height:40px;width:525px;background:#CFCBE3;border-radius:6px"></div><span class="num" style="font-size:40px;color:var(--mut)">21</span><span style="color:var(--mut)">ML Kit alone</span></div>
+  </div></div>
+</div>
+<div class="small" style="left:64px;bottom:34px;width:1150px;font-size:15px">4.3 MB detector · 3.4 MB reader · 12.5 MB damage model, all offline. Test sets are small and say so in ml/README.md. The damage model (dents, cracks, glass → ₹ range + evidence PDF) is modest at mAP50 0.40.</div>
+</section>
+
+<!-- 4 PLATE -->
+<section class="s">
+<div class="n">03 · The plate is the QR</div><div class="pg">4 / 8</div>
+<div class="phone" style="left:64px;top:92px;height:590px"><img src="live-plate.png"></div>
+<div class="num" style="position:absolute;left:560px;top:590px;font-size:72px;color:var(--amb)">103 ms</div><div class="small" style="left:800px;top:612px;font-size:16px">per frame, measured on the phone,<br>nothing sent anywhere</div>
+<div class="h" style="left:560px;top:96px;font-size:62px;width:660px">No sticker?<br>Point at the plate.</div>
+<div class="t" style="left:560px;top:250px;width:620px">Our detector boxes every plate in the live camera stream. Tap one, it reads the plate, and the masked chat opens.</div>
+<div class="t" style="left:560px;top:372px;width:620px;font-size:19px"><b>A squatter never gets your messages.</b> If a plate is claimed by two accounts, the lookup returns nothing.</div>
+<div class="t" style="left:560px;top:466px;width:620px;font-size:19px"><b>Nothing is uploaded</b> while you look around. A photo of the problem is labelled on the phone and only suggests a reason on clear signs: a wreck, a tow truck, a gate.</div>
+</section>
+
+<!-- 5 PRIVACY -->
+<section class="s d">
+<div class="n">04 · Private by design</div><div class="pg">5 / 8</div>
+<div class="h" style="top:92px;font-size:64px;width:1100px">Two people talk.<br>Nobody learns who the other is.</div>
+<svg style="position:absolute;left:64px;top:290px;font-family:Manrope,sans-serif" width="1152" height="250" viewBox="0 0 1152 250" font-family="Manrope">
+<rect x="0" y="40" width="300" height="130" rx="20" fill="none" stroke="#B7ACFF" stroke-width="2"/>
+<text x="24" y="84" fill="#fff" font-size="26" font-weight="800">Stranger at the car</text>
+<text x="24" y="118" fill="#B9B4DA" font-size="18">Scans the QR. No app.</text>
+<text x="24" y="144" fill="#B9B4DA" font-size="18">Types 4 plate characters.</text>
+<line x1="300" y1="105" x2="425" y2="105" stroke="#B7ACFF" stroke-width="2"/>
+<rect x="425" y="20" width="300" height="170" rx="20" fill="#5A45C9"/>
+<text x="450" y="70" fill="#fff" font-size="26" font-weight="800">One edge function</text>
+<text x="450" y="104" fill="#fff" font-size="18">The only door to the data</text>
+<text x="450" y="132" fill="#E2DEF7" font-size="16">rate limits · hashed IPs</text>
+<text x="450" y="156" fill="#E2DEF7" font-size="16">proof of presence · block + report</text>
+<line x1="725" y1="105" x2="850" y2="105" stroke="#B7ACFF" stroke-width="2"/>
+<rect x="850" y="40" width="300" height="130" rx="20" fill="none" stroke="#B7ACFF" stroke-width="2"/>
+<text x="874" y="84" fill="#fff" font-size="26" font-weight="800">Owner and family</text>
+<text x="874" y="118" fill="#B9B4DA" font-size="18">Up to 5 people. Everyone sees</text>
+<text x="874" y="144" fill="#B9B4DA" font-size="18">who is on it.</text>
+</svg>
+<div style="position:absolute;left:64px;top:560px;width:1152px;display:flex;gap:60px">
+<div class="t" style="position:static;width:540px;font-size:18px"><b>Sees:</b> colour, make, model, the owner's replies, "back by 6:30" (after the plate check), medical info only on an accident and only if shared.</div>
+<div class="t" style="position:static;width:540px;font-size:18px"><b>Never sees:</b> name, number, address, the plate, parking spot, documents, fuel log. Those logs never leave the phone. Alert photos delete after 7 days.</div>
+</div>
+</section>
+
+<!-- 6 SAFETY -->
+<section class="s">
+<div class="n">05 · Around the car</div><div class="pg">6 / 8</div>
+<div class="h" style="top:92px;font-size:64px;width:1100px">It keeps working when you can't.</div>
+<div style="position:absolute;left:64px;top:240px;width:1152px">
+<div style="display:flex;gap:30px;border-top:2px solid var(--ink);padding:26px 0"><div class="num" style="font-size:44px;color:var(--v);width:80px">01</div><div style="width:260px;font-size:30px;font-weight:800;letter-spacing:-.02em">Witness mode</div><div class="t" style="position:static;font-size:19px;flex:1">Leave a phone on the dashboard. On a bump it saves the plates seen just before and after, plus time and force. Reach the other owner through Connect. Nothing leaves the phone.</div></div>
+<div style="display:flex;gap:30px;border-top:1.5px solid #CFCBE3;padding:26px 0"><div class="num" style="font-size:44px;color:var(--v);width:80px">02</div><div style="width:260px;font-size:30px;font-weight:800;letter-spacing:-.02em">Drive Mode</div><div class="t" style="position:static;font-size:19px;flex:1">Crash detection with a 15 s cancel countdown, one-tap 112, live trip link for family, and a road scan on the phone GPU for potholes, triple riding and no helmets.</div></div>
+<div style="display:flex;gap:30px;border-top:1.5px solid #CFCBE3;padding:26px 0"><div class="num" style="font-size:44px;color:var(--v);width:80px">03</div><div style="width:260px;font-size:30px;font-weight:800;letter-spacing:-.02em">Language bridge</div><div class="t" style="position:static;font-size:19px;flex:1">English, हिन्दी, ಕನ್ನಡ, தமிழ். A Kannada speaker at the car reads replies in Kannada even if the owner's app is English. Translated on the phone, previewed before sending.</div></div>
+<div style="display:flex;gap:30px;border-top:1.5px solid #CFCBE3;padding:26px 0"><div class="num" style="font-size:44px;color:var(--v);width:80px">04</div><div style="width:260px;font-size:30px;font-weight:800;letter-spacing:-.02em">Offline first</div><div class="t" style="position:static;font-size:19px;flex:1">Opens on your car, tag and alerts with no signal and retries by itself. The same alert lands once, even if two phones deliver it.</div></div>
+</div></section>
+
+<!-- 7 PROOF -->
+<section class="s d">
+<div class="n">06 · Why believe it</div><div class="pg">7 / 8</div>
+<div class="num" style="position:absolute;left:58px;top:96px;font-size:230px;color:#fff">139<span style="color:var(--vl)">+</span>146</div>
+<div class="t" style="left:64px;top:340px;width:600px;font-size:22px"><b>139</b> backend end-to-end checks and <b>146</b> app tests. Three of them decode real recordings of a phone speaker.</div>
+<div class="t" style="left:64px;top:450px;width:560px;font-size:19px">Run on two iQOO phones, a Nothing 3a and an Android 15 emulator. Free tiers only, so ₹0 a month.</div>
+<div style="position:absolute;left:700px;top:340px;width:520px;border-left:3px solid var(--amb);padding-left:26px">
+<div style="font-weight:800;font-size:24px;margin-bottom:10px">What is not proven yet</div>
+<div class="t" style="position:static;font-size:18px;line-height:1.6">Two phones answering each other live.<br>Witness mode on a real camera and a real knock.<br>Plate finder gets 28 of 46 plates; worn two-wheeler plates are the hard case.<br>Repair costs are estimates, never quotes.</div></div>
+</section>
+
+<!-- 8 ASK -->
+<section class="s">
+<div class="n">Your advice</div><div class="pg">8 / 8</div>
+<div class="h" style="top:92px;font-size:80px">Three things we<br>want to ask you.</div>
+<div style="position:absolute;left:64px;top:340px;width:1152px">
+<div style="display:flex;align-items:baseline;gap:28px;border-top:2px solid var(--ink);padding:18px 0"><span class="num" style="font-size:56px;color:var(--v);width:70px">1</span><span style="font-size:30px;font-weight:700;letter-spacing:-.02em">Housing societies first, or tags through insurers and dealers?</span></div>
+<div style="display:flex;align-items:baseline;gap:28px;border-top:1.5px solid #CFCBE3;padding:18px 0"><span class="num" style="font-size:56px;color:var(--v);width:70px">2</span><span style="font-size:30px;font-weight:700;letter-spacing:-.02em">Is the sound link a product for dead zones, or a feature?</span></div>
+<div style="display:flex;align-items:baseline;gap:28px;border-top:1.5px solid #CFCBE3;padding:18px 0"><span class="num" style="font-size:56px;color:var(--v);width:70px">3</span><span style="font-size:30px;font-weight:700;letter-spacing:-.02em">How do we get more real Indian plate photos without privacy trouble?</span></div>
+</div></section>
+</body></html>

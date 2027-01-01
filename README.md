@@ -28,9 +28,13 @@ A QR tag on the windshield turns "whose car is this?" into a private two-way cha
 
 ## Car to car
 
-Two drivers scan a QR to connect their cars. From then on each phone sends its car's position, speed, hard braking and any hazard the driver reports, about once a second, and gets the same back. Each car also passes on the cars *it* is connected to, so you hear about a breakdown from a car you can't see. Others see make, model and colour, never a name or plate; only the latest position is held and it is erased when the drive ends.
+The drive screen is a live map with the phone's camera always on. When the camera reads another car's number plate and that car is running Connect nearby, the two cars connect by themselves; scanning a QR code is the backup. From then on each phone sends its car's position, speed, hard braking and any hazard the driver reports, about once a second, and gets the same back. Each car also passes on the cars *it* is connected to, so you hear about a breakdown from a car you can't see.
 
-It runs over mobile internet and phone GPS, so it is for awareness, **not a collision warning**. That needs DriveLink's own radio units.
+- **Near each other:** phone to phone over Bluetooth, with no internet, account or server.
+- **Far apart:** the same messages go through a small relay ([`relay/`](relay/)) that stores nothing. Both run at once and the first copy wins.
+- **The map:** Google Maps if you build with [your own key](docs/DETAILS.md#map-key), otherwise a simple map the app draws itself.
+
+It uses phone GPS, so it is for awareness, **not a collision warning**. That needs DriveLink's own radio units.
 
 ## How it works
 
@@ -55,7 +59,8 @@ It runs over mobile internet and phone GPS, so it is for awareness, **not a coll
 
 ## Known gaps
 
-- Car to car has been tested against the real database with simulated GPS, not yet with two phones in moving cars.
+- Car to car has been tested on emulators with simulated GPS, over Bluetooth and over the internet, not yet with two phones in moving cars. Connecting by reading a plate through a real phone camera is also untested.
+- Messages are encrypted with a key made from the QR code or the plate. A plate isn't secret, so someone who knows it could listen in on that connection; a proper key exchange has to come before a public release.
 - Push notifications need a Firebase project, which isn't switched on yet. Until then, alerts notify only while the app is alive.
 - Sound link: measured on real phones (12 of 12 frames at full volume, 6 of 8 at 40 dB quieter), but two phones answering each other live has not been run yet. It needs the screen open.
 - Crash detection (4 g threshold, 15 s cancel countdown) has not been validated against real crashes.

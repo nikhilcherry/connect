@@ -206,7 +206,9 @@ Nothing restarts by itself after a reboot, and the tunnel can die without notici
 
 ## Car to car
 
-`v2v_start` opens a drive and returns the QR's code (10 minutes, any number of cars); `v2v_join` links two cars; `v2v_tick` is the once-a-second heartbeat that stores one car's state and returns the cars around it, direct ones and those passed on by them (`supabase/migrations/20261224000002_v2v.sql`). The app side is `services/v2v.dart` (GPS and heartbeat), `services/v2v_logic.dart` (when to warn) and `screens/v2v_screen.dart`.
+Phones send each other 27-byte encrypted frames over Bluetooth and through the relay at the same time (`services/v2v_direct.dart`, `v2v_radio.dart`, `v2v_relay.dart`). `screens/drive_screen.dart` is the map, and `widgets/plate_camera.dart` reads plates. An owner answers a car that read their plate only if it is heard over Bluetooth or is within 500 m. Run the relay with `python3 relay/relay.py` and build with `--dart-define=V2V_RELAY_URL=wss://...`; without it the app uses Bluetooth only. `python3 relay/laptop_car.py <code or plate> --url wss://...` makes a laptop the second car.
+
+QR codes from the older server version still work, through the database: `v2v_start` opens a drive and returns the QR's code (10 minutes, any number of cars); `v2v_join` links two cars; `v2v_tick` is the once-a-second heartbeat that stores one car's state and returns the cars around it, direct ones and those passed on by them (`supabase/migrations/20261224000002_v2v.sql`). The app side is `services/v2v.dart` (GPS and heartbeat), `services/v2v_logic.dart` (when to warn) and `screens/v2v_screen.dart`.
 
 It warns about hard braking within 300 m, a stopped car within about 12 seconds of driving, and reported hazards within 1.5 km, only for cars ahead of a moving car, and only from positions under 4 s old (30 s for hazards) and accurate to 30 m.
 

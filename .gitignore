@@ -28,3 +28,6 @@ app/.dart_tool/
 # production settings and keys
 .env.production
 relay/cloud/.wrangler/
+
+# open-document locks
+.~lock.*#

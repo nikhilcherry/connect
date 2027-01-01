@@ -1,0 +1,164 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Connect – mentor deck</title>
+<style>
+@page{size:1280px 720px;margin:0}
+:root{--ground:#EEEDF8;--ink:#171335;--muted:#575279;--violet:#5A45C9;--deep:#3C2C93;--tint:#E2DEF7;--line:#DAD7EC;--amber:#D9540C;--ok:#16775B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,Inter,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s{width:1280px;height:720px;padding:56px 72px;position:relative;overflow:hidden;background:var(--ground);page-break-after:always;display:flex;flex-direction:column}
+.dark{background:var(--ink);color:#fff}
+.k{font-size:15px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--violet);margin-bottom:14px}
+.dark .k{color:#B7ACFF}
+h1{font-size:92px;line-height:1;font-weight:800;letter-spacing:-.03em}
+h2{font-size:44px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin-bottom:22px;max-width:1000px}
+p,li{font-size:21px;line-height:1.45;color:var(--muted)}
+.dark p,.dark li{color:#C4BFDE}
+b{color:var(--ink)}.dark b{color:#fff}
+.row{display:flex;gap:40px;flex:1;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:20px 24px}
+.dark .card{background:#221D4A;border-color:#3A3470}
+.big{font-size:54px;font-weight:800;color:var(--violet);letter-spacing:-.02em;line-height:1}
+.dark .big{color:#B7ACFF}
+.lab{font-size:16px;color:var(--muted);margin-top:6px;line-height:1.35}
+.dark .lab{color:#C4BFDE}
+.stats{display:flex;gap:16px}.stats .card{flex:1}
+.phone{height:440px;align-self:flex-start;border-radius:30px;border:8px solid var(--ink);overflow:hidden;background:#000;flex:none;box-shadow:0 18px 40px #17133533}
+.phone img{display:block;height:100%;width:auto}
+.foot{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted);letter-spacing:.04em}
+.dark .foot{color:#8C86B5}
+ul{padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.tag{display:inline-block;background:var(--tint);color:var(--deep);font-weight:700;font-size:14px;border-radius:99px;padding:5px 14px;margin-right:8px}
+.honest{border-left:5px solid var(--amber);padding:6px 0 6px 18px;font-size:18px;color:var(--muted);margin-top:auto;margin-bottom:34px}
+table{border-collapse:collapse;width:100%;font-size:18px}
+td,th{padding:9px 12px;text-align:left;border-bottom:1.5px solid var(--line)}
+th{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.win{color:var(--ok);font-weight:800}
+</style></head><body>
+
+<!-- 1 -->
+<section class="s dark" style="justify-content:center">
+<div class="k">iQOO Hackathon · Mobility</div>
+<h1>Connect</h1>
+<h2 style="margin-top:26px;font-size:40px;font-weight:600;color:#C4BFDE">Every car gets a voice, even with no signal,<br>and nobody ever shares a phone number.</h2>
+<p style="margin-top:20px;font-size:19px">Android app · own on-device AI models · own sound modem · ₹0 / month to run</p>
+<div class="foot"><span>github.com/nikhilcherry/connect</span><span>Nikhil · NMIT</span></div></section>
+
+<!-- 2 -->
+<section class="s">
+<div class="k">Strongest feature 1 · Say it with sound</div>
+<h2>A blocked car in a basement has no signal. So the phone talks through the air.</h2>
+<div class="row">
+<div class="col">
+<ul>
+<li>The phone sends the <b>car's plate + what's wrong</b> as ~2 s of sound: <b>inaudible</b> (18.0–19.7 kHz) first, audible chirps if nobody answers.</li>
+<li>Any Connect phone nearby answers. The owner's phone shows it at once; anyone else's <b>carries it out</b> and delivers it when back online.</li>
+<li>The modem is <b>ours</b>, plain Dart, CRC-16 checked, and tuned to a real phone's speaker response, not a datasheet.</li>
+</ul>
+<div class="stats" style="margin-top:8px">
+<div class="card"><div class="big">12/12</div><div class="lab">frames decoded, phone speaker → laptop mic, full volume and −20 dB</div></div>
+<div class="card"><div class="big">3/3</div><div class="lab">app heard itself on both bands, second iQOO 15</div></div>
+</div>
+<div class="card" style="display:flex;gap:18px;align-items:center;margin-top:6px"><span class="tag">1 · stranger's phone plays plate + reason</span><span class="tag">2 · any Connect phone hears it</span><span class="tag">3 · owner shown, or courier delivers online</span></div>
+<div class="honest">Two real phones answering each other live is not run yet. The self-test and the laptop decode are.</div>
+</div></div>
+<div class="foot"><span>Connect</span><span>2 / 8</span></div></section>
+
+<!-- 3 -->
+<section class="s">
+<div class="k">Strongest feature 2 · Our own models, on the phone</div>
+<h2>We trained three models, and measured them on real Indian phone photos.</h2>
+<div class="stats" style="margin-bottom:18px">
+<div class="card"><div class="big">60.7%</div><div class="lab"><b>Our plate reader</b>, exact match on 150 held-out Indian plates. ML Kit with the same repair rules: 49.3%. Right plate in top-2 chips: 73%.</div></div>
+<div class="card"><div class="big">0.73</div><div class="lab"><b>Plate detector</b> mAP50 on real Indian phone photos, up from 0.64 after our close-up training data. 4.3 MB INT8.</div></div>
+<div class="card"><div class="big">28 / 46</div><div class="lab"><b>End to end</b>: plates found on 44 hand-labelled photos, right one first on 25. Whole-photo ML Kit alone: 22 and 21.</div></div>
+</div>
+<div class="row"><div class="col"><ul>
+<li><b>Damage check</b>: dents, scratches, cracks, shattered glass → rough ₹ repair range + evidence PDF.</li>
+<li>All of it runs <b>offline on the phone</b>. No photo leaves the device.</li>
+<li>Lesson that cost us a day: a model that loads on the laptop was <b>rejected on the phone</b> (runtime opset). Now guarded by a CI test.</li>
+</ul>
+<div class="honest">Test sets are small. Damage mAP50 is 0.40 and only glass, crack, dent and scratch are reliable. Stated in ml/README.md.</div></div></div>
+<div class="foot"><span>Connect</span><span>3 / 8</span></div></section>
+
+<!-- 4 -->
+<section class="s">
+<div class="k">Feature 3 · The plate is the QR</div>
+<h2>No sticker on the car? Point the camera at the plate.</h2>
+<div class="row">
+<div class="col">
+<ul>
+<li>Live view: <b>our detector boxes every plate</b> in the camera stream in ~100 ms a frame. Tap one → reads it → opens the masked chat.</li>
+<li>If the plate belongs to <b>more than one account, nothing is returned</b>, so a squatter never receives your messages.</li>
+<li>Nothing is sent to a server while you look around.</li>
+<li>Then a photo of the problem is labelled on-device and drafts the reason, only on distinctive signs (wreck, tow truck, gate), never guessing from generic car parts.</li>
+</ul></div>
+<div class="phone"><img src="live-plate.png"></div>
+<div class="phone"><img src="plate.png"></div>
+</div>
+<div class="foot"><span>Connect</span><span>4 / 8</span></div></section>
+
+<!-- 5 -->
+<section class="s">
+<div class="k">The core · Private by design</div>
+<h2>A QR on the windshield turns "whose car is this?" into a private two-way chat.</h2>
+<div class="row">
+<div class="phone"><img src="home.png"></div>
+<div class="col">
+<table>
+<tr><th>A stranger sees</th><th>A stranger never sees</th></tr>
+<tr><td>Colour, make, model</td><td>Name, number, address</td></tr>
+<tr><td>Owner's replies in their thread</td><td>The number plate (types 4 characters, gets yes/no)</td></tr>
+<tr><td>"Back by 6:30", after the plate check</td><td>Parking spot, documents, fuel log</td></tr>
+<tr><td>Medical info, only on an accident, only if shared</td><td>Anyone else's alerts</td></tr>
+</table>
+<ul style="margin-top:14px">
+<li><b>Proof of presence</b>: shared sticker photos aren't enough. Rate limits, hashed IPs, block-and-report.</li>
+<li>Family of 5 gets alerts and sees <b>who's on it</b>, so two people don't both rush to the car.</li>
+</ul></div></div>
+<div class="foot"><span>Connect</span><span>5 / 8</span></div></section>
+
+<!-- 6 -->
+<section class="s dark">
+<div class="k">Feature 4 · Safety around the car</div>
+<h2>It watches when you can't.</h2>
+<div class="row">
+<div class="col"><div class="card"><b style="font-size:26px">Witness mode</b><p style="margin-top:8px">Leave a phone on the dashboard. When it feels a bump it saves the plates in view just before and after, two frames, time and force. <b>Reach the other car's owner</b> through Connect or save a PDF. Nothing leaves the phone.</p></div>
+<div class="card"><b style="font-size:26px">Drive Mode</b><p style="margin-top:8px">Crash detection with a 15-second cancel countdown, one-tap 112 and SOS, live trip sharing on a web link. Plus an <b>on-device road scan</b> (phone GPU) for potholes, triple riding and riders without helmets, with a drive report.</p></div></div>
+<div class="col"><div class="card"><b style="font-size:26px">Language bridge</b><p style="margin-top:8px">English, हिन्दी, ಕನ್ನಡ, தமிழ். A Kannada speaker at the car gets "2 ನಿಮಿಷದಲ್ಲಿ ಬರುತ್ತೇನೆ" even if the owner's app is English. Free-text replies are translated <b>on the phone</b>, with a preview before sending.</p></div>
+<div class="card"><b style="font-size:26px">Offline-first</b><p style="margin-top:8px">The app opens on your car, tag and alerts with no signal. Retries by itself. The same alert lands <b>once</b>, even if two phones deliver it.</p></div></div>
+</div>
+<div class="foot"><span>Connect</span><span>6 / 8</span></div></section>
+
+<!-- 7 -->
+<section class="s">
+<div class="k">Built to be trusted</div>
+<h2>We test the claims, and we write down what doesn't work yet.</h2>
+<div class="stats" style="margin-bottom:22px">
+<div class="card"><div class="big">139</div><div class="lab">backend end-to-end checks</div></div>
+<div class="card"><div class="big">146</div><div class="lab">app tests, 3 decode real recordings of a phone speaker</div></div>
+<div class="card"><div class="big">₹0</div><div class="lab">per month, free tiers only</div></div>
+<div class="card"><div class="big">4</div><div class="lab">languages across app, scan page, trip page</div></div>
+</div>
+<div class="row"><div class="col"><ul>
+<li>Real hardware in the loop: two iQOO I2501 / 15 phones, a Nothing 3a, plus an Android 15 emulator for ML checks.</li>
+<li>Strangers never touch tables: one edge function is the only door; row-level security with column-level grants for owners.</li>
+<li>Personal logs (parking, fuel, documents) <b>never leave the phone</b>. Photos on alerts auto-delete after 7 days.</li>
+</ul></div>
+<div class="col"><div class="card"><b style="font-size:20px;color:var(--ink)">Known limits</b>
+<ul style="margin-top:8px"><li style="font-size:18px">Plate reading finds 28 of 46 plates; worn two-wheeler plates are the hard case.</li>
+<li style="font-size:18px">Sound link: two-phone live exchange and Witness on a real camera still to run.</li>
+<li style="font-size:18px">Cost ranges are assumptions, never a quote.</li></ul></div></div></div>
+<div class="foot"><span>Connect</span><span>7 / 8</span></div></section>
+
+<!-- 8 -->
+<section class="s dark" style="justify-content:center">
+<div class="k">Where we want your advice</div>
+<h2 style="font-size:52px">Three questions for the mentors.</h2>
+<div class="row" style="flex:none;margin-top:10px">
+<div class="card" style="flex:1"><div class="big">1</div><p style="margin-top:10px"><b>Distribution.</b> Housing societies first, or sell tags through insurers and dealers?</p></div>
+<div class="card" style="flex:1"><div class="big">2</div><p style="margin-top:10px"><b>Sound link.</b> Is this a product for dead zones (basements, parking lots, tunnels) or a feature?</p></div>
+<div class="card" style="flex:1"><div class="big">3</div><p style="margin-top:10px"><b>Data.</b> Best way to get more real Indian plate and damage photos without privacy trouble?</p></div>
+</div>
+<p style="margin-top:34px;font-size:19px">Next: two-phone sound exchange on stage hardware · publish the scan page · more real-plate data.</p>
+<div class="foot"><span>github.com/nikhilcherry/connect</span><span>8 / 8</span></div></section>
+</body></html>
