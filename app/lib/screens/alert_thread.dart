@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/app_state.dart';
 import '../data/models.dart';
+import '../config.dart';
 import '../l10n.dart';
 import '../main.dart';
 import '../services/bridge.dart';
@@ -460,7 +461,7 @@ class _AlertPhotoState extends State<_AlertPhoto> {
               ),
             ),
             ),
-            Align(
+            if (Config.labs) Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => push(context, DamageReportScreen(photoUrl: url)),

@@ -138,7 +138,8 @@ web/          Scan page (index.html) and live-trip viewer (trip.html): static, 4
 supabase/
   migrations/     schema, RLS, grants, RPCs
   functions/      scan (strangers' API), notify (society push), _shared/push.ts (FCM)
-  tests/e2e.mjs   139 black-box checks against a running stack
+  tests/e2e.mjs   146 black-box checks against a running stack
+  tests/sql/      migrations and account recovery in an embedded Postgres, no Docker
 scripts/      demo-up.sh: the stack, the functions, the scan page and the tunnel in one command
 docs/         Feature inventory, demo runbook, roadmap notes
 ```
@@ -203,37 +204,40 @@ cd app && flutter build apk --release --target-platform android-arm64 \
 
 Nothing restarts by itself after a reboot, and the tunnel can die without noticing when the laptop's route changes (a phone starting USB tethering does it), so leave `--watch` running. Take both addresses down afterwards with `hoist down connect-api connect`: the database behind them is a development stack.
 
-## Configure your own backend
+## Car to car
 
-The repo ships with placeholders, not a live backend:
+`v2v_start` opens a drive and returns the QR's code (10 minutes, any number of cars); `v2v_join` links two cars; `v2v_tick` is the once-a-second heartbeat that stores one car's state and returns the cars around it, direct ones and those passed on by them (`supabase/migrations/20261224000002_v2v.sql`). The app side is `services/v2v.dart` (GPS and heartbeat), `services/v2v_logic.dart` (when to warn) and `screens/v2v_screen.dart`.
 
-- `web/config.js`: set `supabaseUrl` and `anonKey` (the publishable key is public by design).
-- `app/lib/config.dart`: `scanBaseUrl` and `appUrl` default to `connect.premortem.tech`; pass `--dart-define=SCAN_BASE_URL=...` or change the defaults to your domain. Printed QR stickers can't be changed, so pick the domain before printing.
+It warns about hard braking within 300 m, a stopped car within about 12 seconds of driving, and reported hazards within 1.5 km, only for cars ahead of a moving car, and only from positions under 4 s old (30 s for hazards) and accurate to 30 m.
+
+Try it without Docker: `cd supabase/tests/sql && npm ci && node dev-server.mjs`, then `flutter test tool/v2v_check.dart` in `app/`, or build with `--dart-define=SUPABASE_URL=http://127.0.0.1:8199` and `adb reverse tcp:8199 tcp:8199`.
+
+### Map key
+
+The repo has no Google Maps key. Put your own in the git-ignored `app/android/local.properties` as `maps.key=...` (or set `MAPS_API_KEY`) and build with `--dart-define=GOOGLE_MAPS=true`. In Google Cloud, limit the key to the app id and your signing certificate, because it ends up inside the APK. Without a key the app uses its own simple drawn map.
+
+## Go live
 
 ```bash
-supabase link --project-ref <your-project-ref>
-supabase secrets set SCAN_IP_SALT=$(openssl rand -hex 32)   # without it `scan` returns 503
-supabase db push
-supabase functions deploy scan notify --no-verify-jwt
-# host web/ on Vercel (rewrites in web/vercel.json)
-
-# --split-per-abi: arm64 is ~68 MB; one fat APK is ~180 MB because of ML Kit
-cd app && flutter build apk --release --split-per-abi \
-  --dart-define=SUPABASE_URL=https://<your-project-ref>.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=<publishable key> \
-  --dart-define=SCAN_BASE_URL=https://<your-domain>
+cp .env.production.example .env.production   # fill in; git-ignored
+scripts/make-upload-key.sh                   # once per product; back up the folder it prints
+scripts/deploy.sh                            # migrations, secrets, functions, scan page, then checks
+scripts/release.sh                           # signed APK and Play bundle; refuses a build that can't work
 ```
 
-Push is optional: create a Firebase project with Android app `app.connectcar.connect`, add the four `FIREBASE_*` dart-defines, and `supabase secrets set FCM_SERVICE_ACCOUNT="$(cat key.json)"`.
+- **Supabase:** Connect needs its own project (`deploy.sh` refuses the hiring one). A free project pauses after a week without traffic; `.github/workflows/uptime.yml` checks the service every 30 minutes and keeps it awake. Turn it on with the repository variables `SUPABASE_URL` and `SCAN_BASE_URL`.
+- **Push:** create a Firebase project with the Android app `tech.drivelink.connect`, then fill in the four `FIREBASE_*` values and `FCM_SERVICE_ACCOUNT_FILE`. Without push, a closed app gets no alerts.
+- **Printed QR stickers can't be changed**, so the domain in `SCAN_BASE_URL` has to be the final one.
+- **Labs.** Road scan, violation reports, Witness mode, sound messages, damage estimates and the RC check are left out of public builds, along with their permissions and about 100 MB of models. To build them: `CONNECT_LABS=true flutter build apk --release --split-per-abi --dart-define=LABS=true ...`
 
 ## Known gaps
 
 - **Push isn't switched on** until a Firebase project exists; until then alerts only notify while the app process is alive.
 - **SOS opens the SMS app pre-filled** and can't send silently: Play only grants SEND_SMS to default SMS apps.
 - **Crash detection runs only while Drive Mode is on screen** (4 g threshold, 15 s countdown, not validated against real crashes).
-- **Accounts live on one phone**: reinstalling loses the car. Adding the car again leaves its plate claimed by two accounts, and the plate lookup then refuses it.
+- **Accounts have no password.** A recovery code moves the car, tag and alerts to a new phone (Garage → Recovery code). Android also backs that code up, so a reinstall on the same Google account offers the car back. Someone who loses the phone and the code can't be recovered.
 - **Sound needs the screen open**: a phone hears messages sent by sound only while *Say it with sound* is on screen, and Witness mode only watches while its screen is on.
-- **The RC check when adding a car is a demo**: generated data and a simulated comparison, until an RC provider is connected.
+- **Nobody checks that a plate is yours.** A plate claimed by two accounts is refused by the plate lookup, so messages never reach a squatter, but the real owner is then unreachable by plate too (their QR tag still works). The RC check exists only in labs builds and runs on made-up data until a provider is connected.
 - Several cars per account: switch from the chips at the top of Garage. Alerts are account-wide, and local logs (parking, fuel, documents) are shared across cars.
 - **Translations** have not had a native-speaker review.
 - Car dimensions are typical figures for 39 popular models, shown as editable estimates.

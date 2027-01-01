@@ -9,10 +9,11 @@
 //   alert   { code, plate_last4, kind, note?, photo?, lang?, ref?, via? } -> { alert_id, token, duplicate? }
 //   thread  { alert_id, token }                   -> { status, seen, kind, note, messages, owner_status, medical }
 //   reply   { alert_id, token, body }             -> { ok }
+//   health  {}                                    -> { ok, push } for the uptime check
 //   trip    { token }                             -> live position of a shared trip (web/trip.html)
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { background, pushToUsers, vehicleAudience } from "../_shared/push.ts";
+import { background, pushEnabled, pushToUsers, vehicleAudience } from "../_shared/push.ts";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -183,6 +184,12 @@ Deno.serve(async (req) => {
   const ipHash = await sha256(SALT + clientIp(req));
 
   switch (body.action) {
+    // Reaches the database, so a paused project or a missing migration shows.
+    case "health": {
+      const { error } = await db.from("tags").select("code", { count: "exact", head: true }).limit(1);
+      return json({ ok: !error, push: pushEnabled }, error ? 503 : 200);
+    }
+
     case "lookup": {
       const tag = await activeTag(body.code);
       if (!tag) return json({ error: "tag_not_found" }, 404);
@@ -334,6 +341,7 @@ Deno.serve(async (req) => {
           data: { alert_id: alert.id },
         });
         await sweepPhotos();
+        await db.rpc("purge_failures");
       })());
       return json({ alert_id: alert.id, token });
     }

@@ -27,7 +27,8 @@ class Push {
         ),
       );
       final fcm = FirebaseMessaging.instance;
-      await fcm.requestPermission();
+      // Permission is asked for after the first car is added, when it makes
+      // sense (Notifications.requestPermission); a token needs none.
       _initial = await fcm.getInitialMessage();
       FirebaseMessaging.onMessageOpenedApp.listen((m) => opened.add(m.data));
       // On screen, realtime already updates the app and raises a local

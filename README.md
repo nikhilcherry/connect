@@ -1,6 +1,6 @@
 <div align="center">
 
-# Connect
+# DriveLink Connect
 ### Anyone can reach you about your car, without either side sharing a phone number.
 
 ![license](https://img.shields.io/badge/license-MIT-lightgrey) ![platform](https://img.shields.io/badge/Android-Flutter-02569B) ![backend](https://img.shields.io/badge/backend-Supabase-3ecf8e) ![cost](https://img.shields.io/badge/running%20cost-%E2%82%B90-3fb950) ![languages](https://img.shields.io/badge/EN%20%C2%B7%20%E0%A4%B9%E0%A4%BF%20%C2%B7%20%E0%B2%95%20%C2%B7%20%E0%AE%A4-4%20languages-5a45c9)
@@ -13,7 +13,7 @@
 
 A QR tag on the windshield turns "whose car is this?" into a private two-way chat. A stranger scans it with any phone camera (no app), says what's wrong (blocking a gate, lights on, being towed, an accident), proves they are standing at the car, and the owner and their family get the message instantly. Around that, the app gives owners reasons to open it every week: parking, renewals, fuel and service logs, family safety and live trip sharing.
 
-| 139 | 146 | ₹0 / month | 3 |
+| 146 | 248 | ₹0 / month | 3 |
 |:---:|:---:|:---:|:---:|
 | backend end-to-end checks (privacy, RLS, blocking, family, trips) | app tests, three decode real recordings of a phone speaker | running cost on free tiers | models we trained ourselves, all on-device |
 
@@ -25,6 +25,12 @@ A QR tag on the windshield turns "whose car is this?" into a private two-way cha
   <img src="docs/screens/alert-translate.png" width="18%" alt="Alert thread with on-device translation">
 </p>
 <p align="center"><sub>Home, the tag, plate-as-QR, the live view where our own detector boxes the plate, and an alert translated on the phone. Release build on an Android 15 emulator.</sub></p>
+
+## Car to car
+
+Two drivers scan a QR to connect their cars. From then on each phone sends its car's position, speed, hard braking and any hazard the driver reports, about once a second, and gets the same back. Each car also passes on the cars *it* is connected to, so you hear about a breakdown from a car you can't see. Others see make, model and colour, never a name or plate; only the latest position is held and it is erased when the drive ends.
+
+It runs over mobile internet and phone GPS, so it is for awareness, **not a collision warning**. That needs DriveLink's own radio units.
 
 ## How it works
 
@@ -49,10 +55,11 @@ A QR tag on the windshield turns "whose car is this?" into a private two-way cha
 
 ## Known gaps
 
+- Car to car has been tested against the real database with simulated GPS, not yet with two phones in moving cars.
 - Push notifications need a Firebase project, which isn't switched on yet. Until then, alerts notify only while the app is alive.
 - Sound link: measured on real phones (12 of 12 frames at full volume, 6 of 8 at 40 dB quieter), but two phones answering each other live has not been run yet. It needs the screen open.
 - Crash detection (4 g threshold, 15 s cancel countdown) has not been validated against real crashes.
-- Accounts live on one phone: reinstalling loses the car.
+- Accounts have no password: a recovery code moves the car to a new phone. Lose both the phone and the code and the account is gone.
 - Translations have not had a native-speaker review. The plate reader has not been scored on a large Indian set.
 
 ## Run it
@@ -61,8 +68,8 @@ A QR tag on the windshield turns "whose car is this?" into a private two-way cha
 git clone https://github.com/nikhilcherry/connect && cd connect
 ./connect up        # whole backend in Docker: Supabase, scan page, n8n (first run pulls ~2 GB)
 ./connect status    # services and URLs
-node supabase/tests/e2e.mjs        # the 139 backend checks
-cd app && flutter test             # the 146 app tests
+node supabase/tests/e2e.mjs        # the 146 backend checks
+cd app && flutter test             # the 248 app tests
 ```
 
 Everything else (local development, a laptop demo behind a tunnel, deploying to your own Supabase, building the APK, every feature in detail) is in **[`docs/DETAILS.md`](docs/DETAILS.md)**.

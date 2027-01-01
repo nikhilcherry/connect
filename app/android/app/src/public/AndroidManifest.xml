@@ -1,0 +1,9 @@
+<!-- Merged over the main manifest in public builds: takes out what only the labs
+     experiments need (the road scan), so the app asks
+     for, and has to justify on Google Play, nothing it doesn't use. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" tools:node="remove"/>
+    <application>
+        <service android:name="com.iqoo.roadguard.DetectionService" tools:node="remove"/>
+    </application>
+</manifest>

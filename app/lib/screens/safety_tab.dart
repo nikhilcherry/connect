@@ -134,6 +134,7 @@ class SafetyTab extends StatelessWidget {
               style: DLText.body.copyWith(color: DL.muted),
             ),
             const SizedBox(height: 14),
+            if (Config.labs) ...[
             ValueListenableBuilder<bool>(
               valueListenable: RoadGuard.enabled,
               builder: (_, on, _) => Row(children: [
@@ -171,22 +172,21 @@ class SafetyTab extends StatelessWidget {
                       ),
                     ),
             ),
+            ] else
+              FootNote(tr('Experimental. It can miss a crash or react to a pothole, so call 112 yourself whenever you can.'), icon: Icons.science_outlined),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                icon: const Icon(Icons.play_arrow_outlined),
-                label: Text(tr('Start Drive Mode')),
-                onPressed: s.contacts.isEmpty ? null : () => push(context, const DriveModeScreen()),
+                icon: Icon(s.contacts.isEmpty ? Icons.person_add_alt_outlined : Icons.play_arrow_outlined),
+                label: Text(s.contacts.isEmpty ? tr('Add emergency contact') : tr('Start Drive Mode')),
+                onPressed: () => s.contacts.isEmpty ? _addContact(context) : push(context, const DriveModeScreen()),
               ),
             ),
-            if (s.contacts.isEmpty) ...[
-              const SizedBox(height: 10),
-              Text(tr('Add an emergency contact below first.'), style: DLText.small),
-            ],
           ]),
         ),
         const SizedBox(height: 12),
+        if (Config.labs) ...[
         InfoRow(
           icon: Icons.videocam_outlined,
           title: tr('Witness mode'),
@@ -194,6 +194,7 @@ class SafetyTab extends StatelessWidget {
           onTap: () => push(context, const WitnessScreen()),
         ),
         const SizedBox(height: 12),
+        ],
 
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -212,7 +213,7 @@ class SafetyTab extends StatelessWidget {
                 icon: Icons.sms_outlined,
                 label: tr('Send SOS'),
                 caption: s.contacts.isEmpty ? tr('Add a contact first') : tr('Text your location'),
-                onTap: s.contacts.isEmpty ? null : () => sendSos(context, s.contacts),
+                onTap: () => s.contacts.isEmpty ? _addContact(context) : sendSos(context, s.contacts),
               ),
             ),
           ]),
@@ -269,7 +270,9 @@ class SafetyTab extends StatelessWidget {
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline, color: DL.muted),
                             tooltip: tr('Remove'),
-                            onPressed: () => s.removeContact(s.contacts[i].id),
+                            onPressed: () => s.removeContact(s.contacts[i].id).catchError((Object e) {
+                              if (context.mounted) showError(context, e);
+                            }),
                           ),
                         ),
                       ],
@@ -277,6 +280,7 @@ class SafetyTab extends StatelessWidget {
                   ),
                 ),
         ),
+        if (Config.labs) ...[
         const SizedBox(height: 32),
 
         Label(tr('More ways to scan')),
@@ -287,6 +291,7 @@ class SafetyTab extends StatelessWidget {
           subtitle: tr('Scan a dashcam\'s live view, or clips saved from it.'),
           onTap: s.contacts.isEmpty ? null : () => _scanVideo(context),
         ),
+        ],
       ])),
     );
   }
@@ -463,7 +468,7 @@ class _DriveModeScreenState extends State<DriveModeScreen> with SingleTickerProv
   }
 
   Future<void> _startRoad() async {
-    if (!RoadGuard.enabled.value) return;
+    if (!Config.labs || !RoadGuard.enabled.value) return;
     setState(() => _roadState = _RoadState.starting);
     final ok = await RoadGuard.start();
     if (!mounted) {

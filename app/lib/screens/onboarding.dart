@@ -1,14 +1,27 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../config.dart';
 import '../data/car_catalog.dart';
 import '../data/models.dart';
 import '../main.dart';
 import '../l10n.dart';
+import '../services/notifications.dart';
+import '../services/plate_reader.dart';
+import '../services/recovery.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'car_photo_screen.dart';
 import 'family_screen.dart';
+import 'recovery_screen.dart';
+import 'tag_screen.dart';
+
+/// Where adding a car starts. Labs builds go through the photo and RC steps.
+Widget addCarScreen({bool addAnother = false}) =>
+    Config.labs ? CarPhotoScreen(addAnother: addAnother) : VehicleFormScreen(addAnother: addAnother);
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -53,14 +66,34 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   const SizedBox(height: 24),
+                  // A reinstall on the same Google account brings the code back.
+                  ValueListenableBuilder(
+                    valueListenable: Recovery.saved,
+                    builder: (context, saved, _) => saved == null
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: InfoRow(
+                              icon: Icons.restore,
+                              tone: Tone.success,
+                              title: tr('Welcome back'),
+                              subtitle: tr('This phone had a car on Connect. Tap to bring it back.'),
+                              onTap: () => push(context, const RestoreScreen()),
+                            ),
+                          ),
+                  ),
                   FilledButton(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CarPhotoScreen())),
+                    onPressed: () => push(context, addCarScreen()),
                     child: Text(tr('Add my car')),
                   ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JoinFamilyScreen())),
                     child: Text(tr('Join a family car with a code')),
+                  ),
+                  TextButton(
+                    onPressed: () => push(context, const RestoreScreen()),
+                    child: Text(tr('I had Connect before: restore my car')),
                   ),
                 ]),
               ),
@@ -84,7 +117,7 @@ class _Logo extends StatelessWidget {
         child: const Icon(Icons.link, color: DL.onDark, size: 22),
       ),
       const SizedBox(width: 10),
-      Text('Connect', style: DLText.section.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700)),
+      Text('DriveLink Connect', style: DLText.section.copyWith(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w700)),
     ]);
   }
 }
@@ -117,10 +150,13 @@ class _Point extends StatelessWidget {
 // Stored in English (the scan page shows them); translated only for display.
 const _colours = [/*t*/'White', /*t*/'Silver', /*t*/'Grey', /*t*/'Black', /*t*/'Red', /*t*/'Blue', /*t*/'Brown', /*t*/'Green', /*t*/'Orange', /*t*/'Yellow'];
 
-/// Edit (from Garage) the owner's vehicle. Adding a car starts at [CarPhotoScreen].
+/// Adds a car, or edits one (from Garage).
 class VehicleFormScreen extends StatefulWidget {
-  const VehicleFormScreen({super.key, required Vehicle this.existing});
+  const VehicleFormScreen({super.key, this.existing, this.addAnother = false});
   final Vehicle? existing;
+
+  /// Adds a further car to an account that already has one.
+  final bool addAnother;
 
   @override
   State<VehicleFormScreen> createState() => _VehicleFormScreenState();
@@ -136,6 +172,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   CarSpec? _spec;
   late bool _manual = widget.existing != null;
   bool _saving = false;
+  bool _reading = false;
 
   bool get _editing => widget.existing != null;
 
@@ -146,6 +183,36 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     if (e != null) {
       _spec = carCatalog.where((c) => c.make == e.make && c.model == e.model).firstOrNull;
     }
+  }
+
+  @override
+  void dispose() {
+    _reg.dispose();
+    _make.dispose();
+    _model.dispose();
+    _nick.dispose();
+    super.dispose();
+  }
+
+  /// Fills in the plate from a photo. Read on the phone, never uploaded.
+  Future<void> _readPlate() async {
+    final shot = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1600, imageQuality: 85);
+    if (shot == null || !mounted) return;
+    setState(() => _reading = true);
+    List<String> plates = const [];
+    try {
+      plates = (await readPlatesInPhoto(File(shot.path))).plates;
+    } catch (e) {
+      debugPrint('plate photo: $e');
+    }
+    if (!mounted) return;
+    setState(() {
+      _reading = false;
+      if (plates.isNotEmpty) _reg.text = plates.first;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(plates.isEmpty ? tr('Couldn\'t read that photo. Type the plate below.') : tr('Check that the plate was read correctly.')),
+    ));
   }
 
   Future<void> _save() async {
@@ -171,9 +238,19 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         'width_mm': spec?.widthMm ?? widget.existing?.widthMm,
         'height_mm': spec?.heightMm ?? widget.existing?.heightMm,
       };
-      await s.saveVehicle(fields);
+      if (widget.addAnother) {
+        await s.addVehicle(fields);
+      } else {
+        await s.saveVehicle(fields);
+      }
       if (!mounted) return;
-      Navigator.of(context).pop();
+      if (_editing || widget.addAnother) {
+        Navigator.of(context).pop();
+        return;
+      }
+      await Notifications.requestPermission();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const TagScreen(firstTime: true)), (r) => false);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
@@ -190,12 +267,22 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Edit car'))),
+      appBar: AppBar(title: Text(_editing ? tr('Edit car') : (widget.addAnother ? tr('Add another car') : tr('Your car')))),
       body: SafeArea(
         child: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
-            FieldLabel(tr('Number plate')),
+            if (!_editing && !widget.addAnother) ...[Label(tr('Step 1 of 2')), const SizedBox(height: 16)],
+            Row(children: [
+              Expanded(child: Label(tr('Number plate'))),
+              if (!_editing)
+                TextButton.icon(
+                  onPressed: _reading ? null : _readPlate,
+                  icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                  label: Text(_reading ? tr('Reading…') : tr('Read from a photo')),
+                ),
+            ]),
+            const SizedBox(height: 4),
             TextFormField(
               controller: _reg,
               // The plate is what strangers are checked against; only the owner changes it.
@@ -284,7 +371,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               onPressed: _saving ? null : _save,
               child: _saving
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: DL.muted))
-                  : Text(tr('Save')),
+                  : Text(_editing || widget.addAnother ? tr('Save') : tr('Make my tag')),
             ),
           ]),
         ),

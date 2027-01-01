@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connect two cars · DriveLink Connect</title>
+<style>
+  :root { --ground:#EEEDF8; --ink:#171335; --muted:#575279; --violet:#5A45C9; color-scheme: light; }
+  body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.6 Manrope, system-ui, sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font:700 28px/1.2 "Space Grotesk", system-ui, sans-serif; margin:0 0 12px; }
+  p, li { color:var(--muted); } ol { padding-left:20px; }
+  .code { font:700 32px "Space Grotesk", system-ui, sans-serif; letter-spacing:4px; color:var(--ink); background:#fff; border-radius:12px; padding:16px; text-align:center; }
+  .btn { display:block; text-align:center; background:var(--violet); color:#fff; font-weight:700; text-decoration:none; padding:15px; border-radius:10px; margin-top:24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect with this car</h1>
+  <p>This QR links two cars in the DriveLink Connect app. Scan it from inside the app:</p>
+  <ol><li>Open DriveLink Connect.</li><li>Tap <b>Connect with another car</b>. The camera opens.</li><li>Point it at the QR again, or type this code:</li></ol>
+  <p class="code" id="code" hidden></p>
+  <a class="btn" href="/get">Get the app</a>
+</main>
+<script>
+  const c = location.hash.slice(1).toUpperCase();
+  if (/^[A-Z2-9]{8}$/.test(c)) { const e = document.getElementById("code"); e.textContent = c.slice(0, 4) + " " + c.slice(4); e.hidden = false; }
+</script>
+</body>
+</html>

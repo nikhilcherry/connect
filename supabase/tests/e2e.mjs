@@ -478,4 +478,29 @@ check(dead.status === 404, "deactivated tag stops working", dead);
   check(anonDel.status >= 400, "anon key cannot call delete_my_account", anonDel.status);
 }
 
+// --- account recovery (details in tests/sql/recovery.test.mjs)
+{
+  const old = await signIn(), next = await signIn();
+  const rv = await rest(old, "POST", "vehicles", { reg_number: `KA08YY${Math.floor(1000 + Math.random() * 9000)}`, make: "Kia", model: "Seltos" });
+  const rt = await rest(old, "POST", "tags", { vehicle_id: rv.data[0].id });
+  const rc = await rest(old, "POST", "rpc/create_recovery_code", {});
+  check(rc.status === 200 && /^[A-Z2-9]{16}$/.test(rc.data), "owner gets a recovery code", rc);
+  const wrong = await rest(next, "POST", "rpc/recover_account", { p_code: "AAAABBBBCCCCDDDD" });
+  check(wrong.status === 200 && wrong.data === false, "a wrong recovery code is refused", wrong);
+  const back = await rest(next, "POST", "rpc/recover_account", { p_code: rc.data });
+  check(back.data === true, "the code recovers the account", back);
+  const cars = await rest(next, "GET", `vehicles?id=eq.${rv.data[0].id}`);
+  check(cars.data.length === 1, "the car is on the new phone", cars);
+  const still = await scan({ action: "lookup", code: rt.data[0].code }, "10.9.1.2");
+  check(still.status === 200, "the printed tag still works after recovery", still);
+  const anonRc = await fetch(`${URL_}/rest/v1/rpc/recover_account`, { method: "POST", headers: { apikey: ANON, "Content-Type": "application/json" }, body: JSON.stringify({ p_code: "x" }) });
+  check(anonRc.status >= 400, "anon key cannot call recover_account", anonRc.status);
+}
+
+// --- uptime check
+{
+  const h = await scan({ action: "health" }, "10.9.1.3");
+  check(h.status === 200 && h.data.ok === true, "health reports the database is reachable", h);
+}
+
 console.log(`\n${passed} checks passed`);

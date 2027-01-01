@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../config.dart';
 import '../data/models.dart';
 import 'garage_log.dart';
 
@@ -108,8 +109,8 @@ class ServiceReport {
             style: t(8.5, color: _muted)),
         pw.SizedBox(height: 4),
         pw.UrlLink(
-          destination: 'https://connect.example.com',
-          child: pw.Text('connect.example.com', style: t(8.5, font: bold, color: _violet)),
+          destination: Config.scanBaseUrl,
+          child: pw.Text(Uri.parse(Config.scanBaseUrl).host, style: t(8.5, font: bold, color: _violet)),
         ),
       ],
     ));

@@ -171,6 +171,21 @@ class MainActivity : FlutterActivity() {
                 result.error("roadguard", e.message, null)
             }
         }
+        val beacon = V2vBeacon(applicationContext)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "connect/v2v_beacon").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "say" -> beacon.say(call.argument<Int>("company")!!, call.argument<ByteArray>("frame")!!) { result.success(it) }
+                    "stop" -> {
+                        beacon.stop()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("v2v", e.message, null)
+            }
+        }
         val audio = getSystemService(AudioManager::class.java)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "connect/device").setMethodCallHandler { call, result ->
             try {

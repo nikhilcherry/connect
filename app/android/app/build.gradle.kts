@@ -15,6 +15,24 @@ val roadguardAiKey: String = run {
     props.getProperty("roadguard.openrouter.key") ?: System.getenv("OPENROUTER_API_KEY") ?: ""
 }
 
+// Google Maps key: maps.key in the git-ignored android/local.properties, or MAPS_API_KEY. It ends up
+// in the APK, so in Google Cloud it has to be limited to this app (package name + signing certificate).
+val mapsKey: String = Properties().run {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+    getProperty("maps.key") ?: System.getenv("MAPS_API_KEY") ?: ""
+}
+
+// CONNECT_LABS=true builds in the experiments (road scan models and native code). Pair it with
+// --dart-define=LABS=true, which shows them in the app.
+val labs = System.getenv("CONNECT_LABS") == "true"
+
+// Upload key: android/key.properties (git-ignored), written by scripts/make-upload-key.sh.
+val keyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "app.connectcar.connect"
     compileSdk = flutter.compileSdkVersion
@@ -22,11 +40,15 @@ android {
 
     // RoadGuard: on-device road scan (ncnn + Vulkan). Prebuilt ncnn lives in android/third_party,
     // fetched by tool/get_ncnn.sh.
-    externalNativeBuild {
+    if (labs) externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
             version = "3.22.1"
         }
+    }
+    sourceSets {
+        if (labs) getByName("main").assets.srcDir("src/labs/assets")
+        else getByName("release").manifest.srcFile("src/public/AndroidManifest.xml")
     }
     // Model files must stay uncompressed so ncnn can read them straight from the APK.
     androidResources { noCompress += listOf("bin", "param") }
@@ -40,7 +62,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.connectcar.connect"
+        applicationId = "tech.drivelink.connect"
         // A lab build (tool/sound_lab.dart) sets CONNECT_ID_SUFFIX=.lab so it installs beside
         // the real app instead of over it; the real app's account lives only on the phone.
         System.getenv("CONNECT_ID_SUFFIX")?.takeIf { it.isNotBlank() }?.let { applicationIdSuffix = it }
@@ -50,8 +72,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        buildConfigField("String", "OPENROUTER_API_KEY", "\"${roadguardAiKey}\"")
-        externalNativeBuild {
+        manifestPlaceholders["mapsKey"] = mapsKey
+        buildConfigField("String", "OPENROUTER_API_KEY", "\"${if (labs) roadguardAiKey else ""}\"")
+        if (labs) externalNativeBuild {
             cmake {
                 cppFlags += "-std=c++17"
                 abiFilters += listOf("arm64-v8a", "x86_64")
@@ -63,11 +86,20 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keyProps.isNotEmpty()) create("upload") {
+            storeFile = file(keyProps.getProperty("storeFile"))
+            storePassword = keyProps.getProperty("storePassword")
+            keyAlias = keyProps.getProperty("keyAlias")
+            keyPassword = keyProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key this falls back to the debug key so `flutter run --release`
+            // works; scripts/release.sh refuses to publish such a build.
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

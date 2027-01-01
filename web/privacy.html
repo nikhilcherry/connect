@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy · Connect</title>
+<title>Privacy · DriveLink Connect</title>
 <meta name="description" content="What Connect collects, what it never shows, and how to delete it.">
 <style>
   :root { --ground:#EEEDF8; --card:#fff; --line:#DAD7EC; --ink:#171335; --muted:#575279; --violet:#5A45C9; color-scheme: light; }
@@ -19,17 +19,20 @@
 <body>
 <main>
   <h1>Privacy</h1>
-  <p>Connect lets people reach a car's owner without either side sharing a phone number. Here is everything it handles.</p>
+  <p>DriveLink Connect lets people reach a car's owner without either side sharing a phone number. Here is everything it handles.</p>
   <div class="card">
     <h2>What we keep</h2>
     <ul>
       <li><b>Your car:</b> number plate, make, model, colour, optional renewal dates. Stored on our servers so the scan page can work.</li>
       <li><b>Alerts and messages</b> between a stranger and you, with an optional photo. Photos are deleted after 7 days.</li>
-      <li><b>Optional, only if you add them:</b> medical info, family members, housing society, push token, live trip position (only while a trip is on).</li>
-      <li><b>A salted hash of a sender's network address</b>, to rate-limit abuse and let you block someone. It cannot be turned back into an address.</li>
+      <li><b>Optional, only if you add them:</b> medical info, family members, housing society, emergency contacts (name and number), push token, live trip position (only while a trip is on).</li>
+      <li><b>While you are connected to other cars:</b> your latest position, speed, direction, hard braking and any hazard you report. The cars you connected with see it, and so do cars connected to them unless you switch that off. They see make, model and colour, never your name or plate. We keep only the latest position, no history, and erase it when you end the drive (or after 12 hours).</li>
+      <li><b>A fingerprint (hash) of your recovery code</b>, never the code itself.</li>
+      <li><b>A salted hash of a sender's network address</b>, to rate-limit abuse and let you block someone. It cannot be turned back into an address without a secret only the server holds.</li>
     </ul>
     <h2>What stays on your phone</h2>
-    <p>Where you parked, fuel and expense log, document photos and service history. These never reach our servers.</p>
+    <p>Where you parked, fuel and expense log, document photos and service history. These never reach our servers and are left out of Android's cloud backup.</p>
+    <p>The one thing Android may back up to your own Google account is your recovery code, so a reinstall can bring your car back.</p>
     <h2>What a stranger can see</h2>
     <p>Your car's colour, make and model. After they type the last 4 characters of the plate, the messages in their own thread, your "back by" status, and, on an accident report only, the medical info you chose to share. They never see your name, number, address or full plate.</p>
     <h2>On-device AI</h2>

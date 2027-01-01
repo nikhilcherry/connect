@@ -65,6 +65,15 @@ class Notifications {
   /// Set when tapping a local alert notification started the app.
   static String? launchAlertId;
 
+  /// Whether the phone will show our notifications. True where unknown.
+  static Future<bool> enabled() async {
+    if (kIsWeb || !_ready) return true;
+    return await _plugin
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+            ?.areNotificationsEnabled() ??
+        true;
+  }
+
   static Future<void> requestPermission() async {
     if (kIsWeb) return;
     await _plugin

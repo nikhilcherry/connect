@@ -17,11 +17,13 @@ import 'services/garage_log.dart';
 import 'services/notifications.dart';
 import 'services/parking.dart';
 import 'services/push.dart';
+import 'services/recovery.dart';
 import 'services/trip_share.dart';
 import 'services/wallet.dart';
 import 'services/whisper.dart';
 import 'services/witness.dart';
 import 'screens/offline_hub_screen.dart';
+import 'screens/drive_screen.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/motion.dart';
@@ -52,7 +54,7 @@ Future<void> main() async {
     debugPrint('session not carried over: $e');
   }
   await Supabase.initialize(url: Config.supabaseUrl, publishableKey: Config.supabaseAnonKey);
-  await Future.wait([L10n.load(), RoadGuard.load(), Notifications.init(), ParkingStore.load(), GarageLog.load(), Wallet.load(), WhisperStore.load(), WitnessLog.load()]);
+  await Future.wait([L10n.load(), RoadGuard.load(), Notifications.init(), ParkingStore.load(), GarageLog.load(), Wallet.load(), Recovery.load(), WhisperStore.load(), WitnessLog.load()]);
   final state = AppState(Supabase.instance.client)..bootstrap();
   unawaited(Push.init(state));
   unawaited(TripShare.resume(state));
@@ -128,7 +130,7 @@ class _ConnectAppState extends State<ConnectApp> {
     return ValueListenableBuilder<AppLang>(
       valueListenable: L10n.lang,
       builder: (context, lang, _) => MaterialApp(
-        title: 'Connect',
+        title: 'DriveLink Connect',
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
         // Dispatch Periwinkle is light-only until the dark "Dispatch Blend" tokens exist.
@@ -157,6 +159,9 @@ class AppRoot extends StatelessWidget {
     final Widget page;
     if (s.loading && s.vehicle == null) {
       page = const _LoadingSkeleton(key: ValueKey('loading'));
+    } else if (s.loadError != null && s.loadErrorIsNetwork) {
+      // No account to open on, but cars can talk to each other without one.
+      page = const DriveScreen(key: ValueKey('drive'), home: true);
     } else if (s.loadError != null) {
       page = Scaffold(
         key: const ValueKey('error'),
@@ -164,13 +169,19 @@ class AppRoot extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: revealAll([
-              IconBadge(s.loadErrorIsNetwork ? Icons.wifi_off_outlined : Icons.cloud_off_outlined, tone: Tone.error, size: 56),
+              const IconBadge(Icons.cloud_off_outlined, tone: Tone.error, size: 56),
               const SizedBox(height: 16),
-              Text(s.loadErrorIsNetwork ? tr('Offline') : tr('Something went wrong'), style: DLText.title),
+              Text(tr('Something went wrong'), style: DLText.title),
               const SizedBox(height: 8),
               Text(s.loadError!, textAlign: TextAlign.center, style: DLText.body.copyWith(color: DL.muted)),
               const SizedBox(height: 24),
-              FilledButton(onPressed: s.bootstrap, child: Text(tr('Try again'))),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DriveScreen())),
+                icon: const Icon(Icons.sensors),
+                label: Text(tr('Connect with another car')),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(onPressed: s.bootstrap, child: Text(tr('Try again'))),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OfflineHubScreen())),

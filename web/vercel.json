@@ -44,12 +44,5 @@
         }
       ]
     }
-  ],
-  "redirects": [
-    {
-      "source": "/get",
-      "destination": "https://play.google.com/store/apps/details?id=app.connectcar.connect",
-      "permanent": false
-    }
   ]
 }

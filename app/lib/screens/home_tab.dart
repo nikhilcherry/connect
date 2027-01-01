@@ -9,15 +9,19 @@ import '../main.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import '../widgets/setup_card.dart';
 import 'alert_thread.dart';
 import 'away_status.dart';
 import 'family_screen.dart';
 import 'garage_tab.dart';
 import 'home_shell.dart';
+import 'live_plate_screen.dart';
 import 'parking_screen.dart';
+import 'plate_scan_screen.dart';
 import 'safety_tab.dart' show TripBanner, sendSos;
 import 'society_screen.dart';
 import 'tag_screen.dart';
+import 'v2v_screen.dart';
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key});
@@ -43,7 +47,7 @@ class HomeTab extends StatelessWidget {
               Expanded(
                 child: ScreenTitle(
                   v.title,
-                  eyebrow: s.isOwner ? 'Connect' : tr('Shared with you'),
+                  eyebrow: s.isOwner ? 'DriveLink Connect' : tr('Shared with you'),
                   subtitle: [v.prettyReg, if (v.colour != null) tr(v.colour!)].join(' · '),
                 ),
               ),
@@ -67,6 +71,12 @@ class HomeTab extends StatelessWidget {
                     const SizedBox(height: 20),
                   ]),
           ),
+
+          const SetupCard(),
+
+          // The hero: cars connected to each other.
+          const V2vCard(),
+          const SizedBox(height: 24),
 
           const TripBanner(),
 
@@ -119,6 +129,10 @@ class HomeTab extends StatelessWidget {
             ]),
           ),
 
+          const SizedBox(height: 24),
+          // Any number plate is a way to reach its owner.
+          const PlateHeroCard(),
+
           if (notice != null) ...[
             const SizedBox(height: 32),
             Label(s.societies.where((x) => x.id == notice.societyId).firstOrNull?.name ?? tr('Society')),
@@ -155,6 +169,121 @@ class HomeTab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "The plate is the QR": the first thing on Home. Opens the live plate view
+/// straight away; a read plate goes on to the lookup and masked chat.
+class PlateHeroCard extends StatelessWidget {
+  const PlateHeroCard({super.key});
+
+  Future<void> _scan(BuildContext context) async {
+    final plate = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const LivePlateScreen()));
+    if (plate == null || !context.mounted) return;
+    push(context, PlateScanScreen(plate: plate));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(DL.rCard),
+          onTap: () => _scan(context),
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(DL.rCard),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [DL.violet, DL.violetDeep],
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Label(tr('Plate is the QR'), color: DL.onDarkMuted),
+                    const SizedBox(height: 8),
+                    Text(tr('Reach a car by its plate'), style: DLText.section.copyWith(color: DL.onDark, fontSize: 22, height: 1.2)),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                const _PlateGlyph(),
+              ]),
+              const SizedBox(height: 12),
+              Text(
+                tr('Blocked in by a car with no sticker? Photograph its number plate. If the owner is on Connect, you can message them without either side sharing a number.'),
+                style: DLText.body.copyWith(color: DL.onDarkMuted, height: 1.5),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: DL.onDark, foregroundColor: DL.violetDeep, minimumSize: const Size.fromHeight(52)),
+                  onPressed: () => _scan(context),
+                  icon: const Icon(Icons.document_scanner_outlined),
+                  label: Text(tr('Point the camera at a number plate')),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Center(
+                child: TextButton(
+                  style: TextButton.styleFrom(foregroundColor: DL.onDark),
+                  onPressed: () => push(context, const PlateScanScreen()),
+                  child: Text(tr('More ways to scan')),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small number plate inside scan-frame corners.
+class _PlateGlyph extends StatelessWidget {
+  const _PlateGlyph();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 84,
+      height: 52,
+      child: CustomPaint(
+        painter: _CornersPainter(),
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            decoration: BoxDecoration(color: DL.onDark, borderRadius: BorderRadius.circular(4), border: Border.all(color: DL.ink, width: 1.2)),
+            child: const Text('KA 01 AB', style: TextStyle(color: DL.ink, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CornersPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = DL.onDark
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    const l = 12.0;
+    final w = size.width, h = size.height;
+    for (final (x, y, dx, dy) in [(0.0, 0.0, 1, 1), (w, 0.0, -1, 1), (0.0, h, 1, -1), (w, h, -1, -1)]) {
+      canvas.drawLine(Offset(x, y), Offset(x + dx * l, y), p);
+      canvas.drawLine(Offset(x, y), Offset(x, y + dy * l), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _LiveAlertCard extends StatelessWidget {

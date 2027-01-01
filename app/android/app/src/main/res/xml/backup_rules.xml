@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Only the recovery code leaves the phone: documents, parking and
+     the fuel log are promised to stay on it. -->
+<full-backup-content>
+    <include domain="file" path="recovery/"/>
+</full-backup-content>

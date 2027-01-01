@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get DriveLink Connect</title>
+<meta name="description" content="A free tag for your car. People can reach you about it without seeing your number.">
+<style>
+  :root { --ground:#EEEDF8; --card:#fff; --line:#DAD7EC; --ink:#171335; --muted:#575279; --violet:#5A45C9; color-scheme: light; }
+  body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.6 Manrope, system-ui, sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font:700 30px/1.2 "Space Grotesk", system-ui, sans-serif; margin:0 0 12px; }
+  p, li { color:var(--muted); } ol { padding-left:20px; } a { color:var(--violet); }
+  .btn { display:block; text-align:center; background:var(--violet); color:#fff; font-weight:700; text-decoration:none; padding:15px; border-radius:10px; margin:20px 0 12px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A free tag for your car</h1>
+  <p>Blocking someone? Lights left on? People scan your tag and message you. Neither side sees a phone number.</p>
+  <a class="btn" id="play" hidden>Get it on Google Play</a>
+  <a class="btn" id="apk" hidden>Download for Android</a>
+  <p id="apk-help" hidden>Your phone may ask you to allow installs from this browser. That is normal for an app outside Google Play.</p>
+  <p id="soon" hidden><b>Coming soon for Android.</b></p>
+  <ol>
+    <li>Add your car. No sign-up, no phone number.</li>
+    <li>Print the tag and stick it inside your windshield.</li>
+    <li>Get a message when someone needs you at your car.</li>
+  </ol>
+  <p><a href="/privacy">Privacy</a></p>
+</main>
+<script src="/config.js?v=3"></script>
+<script>
+  const c = window.CONNECT_CONFIG || {};
+  const show = (id, url) => { const e = document.getElementById(id); e.hidden = false; if (url) e.href = url; };
+  if (c.playUrl) show("play", c.playUrl);
+  else if (c.apkUrl) { show("apk", c.apkUrl); show("apk-help"); }
+  else show("soon");
+</script>
+</body>
+</html>

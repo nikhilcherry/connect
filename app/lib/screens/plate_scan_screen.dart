@@ -224,9 +224,9 @@ class _PlateScanScreenState extends State<PlateScanScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Label(tr('No signal here')),
                 const SizedBox(height: 8),
-                Text(tr('Connect can\'t be reached from here, so the car can\'t be looked up. Your phone can still pass the message on by sound.'), style: DLText.body),
-                const SizedBox(height: 12),
-                FilledButton.icon(
+                Text(Config.labs ? tr('Connect can\'t be reached from here, so the car can\'t be looked up. Your phone can still pass the message on by sound.') : tr('Connect can\'t be reached from here. Move to where you have signal and try again.'), style: DLText.body),
+                if (Config.labs) const SizedBox(height: 12),
+                if (Config.labs) FilledButton.icon(
                   onPressed: () => push(context, WhisperScreen(plate: _plate.text.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), ''))),
                   icon: const Icon(Icons.graphic_eq),
                   label: Text(tr('Say it with sound')),

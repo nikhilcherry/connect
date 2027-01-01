@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../config.dart';
 import '../data/models.dart';
 import '../l10n.dart';
 import '../main.dart';
@@ -12,11 +13,11 @@ import '../widgets/motion.dart';
 import 'family_screen.dart';
 import 'fit_check.dart';
 import 'garage_log_screen.dart';
-import 'car_photo_screen.dart';
 import 'onboarding.dart';
 import 'parking_screen.dart';
 import 'damage_report_screen.dart';
 import 'plate_scan_screen.dart';
+import 'recovery_screen.dart';
 import 'society_screen.dart';
 import 'tag_screen.dart';
 import 'wallet_screen.dart';
@@ -80,7 +81,7 @@ class GarageTab extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
-              onPressed: () => push(context, const CarPhotoScreen(addAnother: true)),
+              onPressed: () => push(context, addCarScreen(addAnother: true)),
               icon: const Icon(Icons.add),
               label: Text(tr('Add another car')),
             ),
@@ -126,6 +127,7 @@ class GarageTab extends StatelessWidget {
               onTap: () => push(context, const PlateScanScreen()),
             ),
             const Divider(),
+            if (Config.labs) ...[
             _Row(
               icon: Icons.graphic_eq,
               title: tr('Say it with sound'),
@@ -133,6 +135,8 @@ class GarageTab extends StatelessWidget {
               onTap: () => push(context, const WhisperScreen()),
             ),
             const Divider(),
+            ],
+            if (Config.labs) ...[
             _Row(
               icon: Icons.car_crash_outlined,
               title: tr('Check damage and cost'),
@@ -140,6 +144,7 @@ class GarageTab extends StatelessWidget {
               onTap: () => push(context, const DamageReportScreen()),
             ),
             const Divider(),
+            ],
             _Row(
               icon: Icons.receipt_long_outlined,
               title: tr('Check challans'),
@@ -201,6 +206,15 @@ class GarageTab extends StatelessWidget {
               onTap: () => push(context, const TagScreen()),
             ),
             const Divider(),
+            if (s.isOwner) ...[
+              _Row(
+                icon: Icons.key_outlined,
+                title: tr('Recovery code'),
+                subtitle: tr('Move your car to a new phone'),
+                onTap: () => push(context, const RecoveryCodeScreen()),
+              ),
+              const Divider(),
+            ],
             _Row(
               icon: Icons.translate_outlined,
               title: tr('Language'),
@@ -213,10 +227,15 @@ class GarageTab extends StatelessWidget {
         Label(tr('Your privacy')),
         const SizedBox(height: 10),
         Text(
-          tr('People who scan your tag see only your car\'s colour, make and model. Messages go through Connect, so no one sees a phone number. Your account lives on this phone: if you reinstall the app you\'ll need to set up your car again.'),
+          tr('People who scan your tag see only your car\'s colour, make and model. Messages go through Connect, so no one sees a phone number.'),
           style: DLText.body.copyWith(color: DL.muted),
         ),
         const SizedBox(height: 12),
+        TextButton.icon(
+          onPressed: () => launchUrl(Uri.parse(Config.privacyUrl), mode: LaunchMode.externalApplication),
+          icon: const Icon(Icons.privacy_tip_outlined),
+          label: Text(tr('Privacy policy')),
+        ),
         TextButton.icon(
           style: TextButton.styleFrom(foregroundColor: DL.error),
           onPressed: () => _confirmDelete(context),

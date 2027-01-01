@@ -1,5 +1,5 @@
 name: connect
-description: "A new Flutter project."
+description: "DriveLink Connect: reach a car's owner without sharing phone numbers."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.5.0-beta+115
+version: 1.6.0+116
 
 environment:
   sdk: ^3.12.0
@@ -64,6 +64,8 @@ dependencies:
   audioplayers: ^6.8.1
   flutter_blue_plus: ^2.3.14
   flutter_ble_peripheral: ^3.1.0
+  mobile_scanner: ^7.5.1
+  google_maps_flutter: ^2.18.1
 
 dev_dependencies:
   flutter_test:

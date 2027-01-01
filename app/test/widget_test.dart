@@ -93,8 +93,8 @@ void main() {
     });
   });
 
-  test('printed tags point at connect.premortem.tech/t/CODE', () {
+  test('printed tags point at connect.drivelink.tech/t/CODE', () {
     // Run without --dart-define=SCAN_BASE_URL, as release builds are.
-    expect(Config.tagUrl('EE5WRD6P'), 'https://connect.premortem.tech/t/EE5WRD6P');
+    expect(Config.tagUrl('EE5WRD6P'), 'https://connect.drivelink.tech/t/EE5WRD6P');
   });
 }

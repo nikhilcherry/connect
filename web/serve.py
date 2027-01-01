@@ -20,7 +20,8 @@ import sys
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8093
 TAG_PATH = re.compile(r"^/t/[A-Za-z0-9]{8}/?$")
 PAGES = {"/": "/index.html", "/index.html": "/index.html", "/trip": "/trip.html", "/trip.html": "/trip.html",
-         "/privacy": "/privacy.html", "/privacy.html": "/privacy.html"}
+         "/privacy": "/privacy.html", "/privacy.html": "/privacy.html",
+         "/v": "/v.html", "/v.html": "/v.html", "/get": "/get.html", "/get.html": "/get.html"}
 API_URL = os.environ.get("CONNECT_API_URL")
 ANON_KEY = os.environ.get("CONNECT_ANON_KEY", "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH")
 

@@ -1,0 +1,25 @@
+name: Uptime
+# Asks the live service the question a stranger's phone would. GitHub emails the
+# repository owner when it fails. The traffic also keeps a free Supabase project
+# from being paused for inactivity.
+# Turn on by setting the repository variables SUPABASE_URL and SCAN_BASE_URL.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: vars.SUPABASE_URL != '' && vars.SCAN_BASE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SCAN_BASE_URL: ${{ vars.SCAN_BASE_URL }}
+    steps:
+      - name: Backend answers and reaches its database
+        run: curl -fsS --retry 3 --retry-all-errors -m 20 -X POST -H 'content-type: application/json' -d '{"action":"health"}' "$SUPABASE_URL/functions/v1/scan"
+      - name: Scan page loads and points at this backend
+        run: |
+          curl -fsS --retry 3 --retry-all-errors -m 20 -o /dev/null "$SCAN_BASE_URL/t/ZZZZZZZZ"
+          curl -fsS --retry 3 -m 20 "$SCAN_BASE_URL/config.js" | grep -q "$SUPABASE_URL"

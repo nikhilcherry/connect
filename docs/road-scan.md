@@ -36,7 +36,7 @@ DriveModeScreen ──MethodChannel "connect/roadguard"──► MainActivity �
 
 - Native code: `app/android/app/src/main/cpp` (ncnn wrapper) and
   `app/android/app/src/main/kotlin/com/iqoo/roadguard` (camera, tracking, rules, evidence).
-- Models: `app/android/app/src/main/assets/roadguard/*.param|bin` (~47 MB).
+- Models: `app/android/app/src/labs/assets/roadguard/*.param|bin` (~47 MB).
 - Dart: `lib/services/roadguard.dart`, `lib/screens/drive_report_screen.dart`, and the Drive Mode
   changes in `lib/screens/safety_tab.dart`.
 - Every call from Dart is guarded. On an emulator, an unsupported phone or without camera permission

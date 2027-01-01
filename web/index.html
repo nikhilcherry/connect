@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Connect</title>
+<title>DriveLink Connect</title>
 <meta name="description" content="Reach this car's owner without sharing phone numbers.">
 <meta name="theme-color" content="#EEEDF8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23171335'/><path d='M27 37l10-10M24 31l-3 3a6 6 0 0 0 8.5 8.5l3-3M40 33l3-3a6 6 0 0 0-8.5-8.5l-3 3' stroke='white' stroke-width='4' fill='none' stroke-linecap='square'/></svg>">
@@ -128,7 +128,7 @@
   <header>
     <div class="brand">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#171335"/><path d="M27 37l10-10M24 31l-3 3a6 6 0 0 0 8.5 8.5l3-3M40 33l3-3a6 6 0 0 0-8.5-8.5l-3 3" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="square"/></svg>
-      Connect
+      DriveLink Connect
     </div>
     <select class="lang" id="lang" aria-label="Language">
       <option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option><option value="ta">தமிழ்</option>
@@ -204,11 +204,11 @@
   </section>
 
   <footer>
-    <span data-t="footer"></span> <a id="get-app" href="/get" data-t="getApp"></a>
+    <span data-t="footer"></span> <a id="get-app" href="/get" data-t="getApp"></a><br><a href="/privacy" data-t="privacyLink"></a>
   </footer>
 </main>
 
-<script src="/config.js?v=2"></script>
+<script src="/config.js?v=3"></script>
 <script>
 (() => {
   const CFG = window.CONNECT_CONFIG || {};
@@ -240,7 +240,7 @@
       replyPh: "Reply to the owner…",
       q1: "I'm waiting near the car", q2: "Please hurry", q3: "Thanks!",
       backBy: "The owner said they'll be back by {t}",
-      footer: "Protect your own car for free.", getApp: "Get Connect",
+      footer: "Protect your own car for free.", getApp: "Get Connect", privacyLink: "Privacy",
       err_plate_mismatch: "Those characters don't match this car's plate.",
       err_too_many_attempts: "Too many tries. Please wait 10 minutes.",
       err_rate_limited: "Too many messages right now. Please wait a few minutes.",
@@ -279,7 +279,7 @@
       replyPh: "मालिक को जवाब दें…",
       q1: "मैं गाड़ी के पास इंतज़ार कर रहा हूँ", q2: "कृपया जल्दी आइए", q3: "धन्यवाद!",
       backBy: "मालिक ने बताया है कि वे {t} तक लौटेंगे",
-      footer: "अपनी गाड़ी को मुफ़्त में सुरक्षित करें।", getApp: "Connect पाएँ",
+      footer: "अपनी गाड़ी को मुफ़्त में सुरक्षित करें।", getApp: "Connect पाएँ", privacyLink: "गोपनीयता",
       err_plate_mismatch: "ये अक्षर इस गाड़ी की नंबर प्लेट से मेल नहीं खाते।",
       err_too_many_attempts: "बहुत ज़्यादा कोशिशें। 10 मिनट रुकें।",
       err_rate_limited: "अभी बहुत सारे संदेश। कुछ मिनट रुकें।",
@@ -318,7 +318,7 @@
       replyPh: "ಮಾಲೀಕರಿಗೆ ಉತ್ತರಿಸಿ…",
       q1: "ನಾನು ಕಾರಿನ ಬಳಿ ಕಾಯುತ್ತಿದ್ದೇನೆ", q2: "ದಯವಿಟ್ಟು ಬೇಗ ಬನ್ನಿ", q3: "ಧನ್ಯವಾದ!",
       backBy: "ಮಾಲೀಕರು {t} ರೊಳಗೆ ಹಿಂತಿರುಗುವುದಾಗಿ ಹೇಳಿದ್ದಾರೆ",
-      footer: "ನಿಮ್ಮ ಕಾರನ್ನು ಉಚಿತವಾಗಿ ರಕ್ಷಿಸಿ.", getApp: "Connect ಪಡೆಯಿರಿ",
+      footer: "ನಿಮ್ಮ ಕಾರನ್ನು ಉಚಿತವಾಗಿ ರಕ್ಷಿಸಿ.", getApp: "Connect ಪಡೆಯಿರಿ", privacyLink: "ಗೌಪ್ಯತೆ",
       err_plate_mismatch: "ಈ ಅಕ್ಷರಗಳು ಈ ಕಾರಿನ ಪ್ಲೇಟ್‌ಗೆ ಹೊಂದುವುದಿಲ್ಲ.",
       err_too_many_attempts: "ತುಂಬಾ ಪ್ರಯತ್ನಗಳು. 10 ನಿಮಿಷ ಕಾಯಿರಿ.",
       err_rate_limited: "ಈಗ ತುಂಬಾ ಸಂದೇಶಗಳು. ಕೆಲವು ನಿಮಿಷ ಕಾಯಿರಿ.",
@@ -357,7 +357,7 @@
       replyPh: "உரிமையாளருக்குப் பதிலளி…",
       q1: "நான் காரின் அருகில் காத்திருக்கிறேன்", q2: "தயவுசெய்து சீக்கிரம் வாருங்கள்", q3: "நன்றி!",
       backBy: "உரிமையாளர் {t} க்குள் திரும்புவதாகச் சொன்னார்",
-      footer: "உங்கள் காரை இலவசமாகப் பாதுகாக்கவும்.", getApp: "Connect பெறுங்கள்",
+      footer: "உங்கள் காரை இலவசமாகப் பாதுகாக்கவும்.", getApp: "Connect பெறுங்கள்", privacyLink: "தனியுரிமை",
       err_plate_mismatch: "இந்த எழுத்துகள் இந்தக் காரின் பிளேட்டுடன் பொருந்தவில்லை.",
       err_too_many_attempts: "அதிக முயற்சிகள். 10 நிமிடம் காத்திருங்கள்.",
       err_rate_limited: "இப்போது அதிகச் செய்திகள். சில நிமிடங்கள் காத்திருங்கள்.",

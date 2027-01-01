@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../config.dart';
+import '../data/app_state.dart';
 import '../l10n.dart';
 import '../main.dart';
 import '../theme.dart';
@@ -27,6 +28,30 @@ class _TagScreenState extends State<TagScreen> {
   bool _rendering = false;
 
   bool get firstTime => widget.firstTime;
+
+  @override
+  void initState() {
+    super.initState();
+    if (firstTime) WidgetsBinding.instance.addPostFrameCallback((_) => _makeCode(AppScope.read(context)));
+  }
+
+  /// Made quietly at sign-up so a reinstall can offer the car back even if the
+  /// owner never opened the recovery screen. The checklist retries it.
+  Future<void> _makeCode(AppState s) async {
+    try {
+      await s.ensureRecoveryCode();
+    } catch (e) {
+      debugPrint('recovery code: $e');
+    }
+  }
+
+  Future<void> _change(Future<void> Function() f) async {
+    try {
+      await f();
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
 
   /// The sticker as a PNG, for WhatsApp or a print shop.
   Future<void> _shareImage(String car) async {
@@ -68,7 +93,7 @@ class _TagScreenState extends State<TagScreen> {
           children: revealAll([
             if (firstTime) ...[
               const SizedBox(height: 20),
-              Label(tr('Step 3 of 3')),
+              Label(Config.labs ? tr('Step 3 of 3') : tr('Step 2 of 2')),
               const SizedBox(height: 8),
               Text(tr('Your tag is ready'), style: DLText.display),
               const SizedBox(height: 10),
@@ -187,7 +212,8 @@ class _TagScreenState extends State<TagScreen> {
             if (firstTime) ...[
               const SizedBox(height: 32),
               FilledButton(
-                onPressed: () => Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const OnboardingCompleteScreen()), (r) => false),
+                onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => Config.labs ? const OnboardingCompleteScreen() : const AppRoot()), (r) => false),
                 child: Text(tr('Done')),
               ),
             ] else if (!s.isOwner) ...[
@@ -205,7 +231,7 @@ class _TagScreenState extends State<TagScreen> {
                       title: Text(tr('Tag active')),
                       subtitle: Text(tr('Pause it if you sell the car or remove the sticker')),
                       value: tag.active,
-                      onChanged: (on) => s.setTagActive(on),
+                      onChanged: (on) => _change(() => s.setTagActive(on)),
                     ),
                     const Divider(),
                     ListTile(
@@ -224,7 +250,7 @@ class _TagScreenState extends State<TagScreen> {
                             ],
                           ),
                         );
-                        if (ok == true) await s.replaceTag();
+                        if (ok == true) await _change(s.replaceTag);
                       },
                     ),
                   ],
@@ -290,7 +316,7 @@ class TagSticker extends StatelessWidget {
             ),
             if (!compact) ...[
               const SizedBox(height: 8),
-              Text(tr('Connect · your number stays private'), style: DLText.small.copyWith(color: DL.onDarkMuted)),
+              Text(tr('DriveLink Connect · your number stays private'), style: DLText.small.copyWith(color: DL.onDarkMuted)),
             ],
           ],
         ),

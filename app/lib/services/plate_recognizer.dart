@@ -130,10 +130,13 @@ class PlateRecognizer {
 
   static Future<PlateRecognizer> load() async {
     if (_shared != null) return _shared!;
+    return _shared = PlateRecognizer.fromBytes((await rootBundle.load(recognizerAsset)).buffer.asUint8List());
+  }
+
+  /// Also usable off the main isolate, where assets can't be loaded.
+  factory PlateRecognizer.fromBytes(Uint8List model) {
     OrtEnv.instance.init();
-    final bytes = (await rootBundle.load(recognizerAsset)).buffer.asUint8List();
-    final opts = OrtSessionOptions()..setIntraOpNumThreads(2);
-    return _shared = PlateRecognizer._(OrtSession.fromBuffer(bytes, opts));
+    return PlateRecognizer._(OrtSession.fromBuffer(model, OrtSessionOptions()..setIntraOpNumThreads(2)));
   }
 
   /// Reads one cropped plate (RGBA, any size).

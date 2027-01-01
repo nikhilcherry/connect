@@ -5,8 +5,9 @@
 //                     insurance_upto, fitness_upto, category }, cached, mock? }
 //
 // The owner's name is never returned: the app needs the car, not the person.
-// Results are cached 30 days in rc_cache. With no SUREPASS_TOKEN set it answers
-// from a deterministic mock so the app can be built and demoed without a key.
+// Results are cached 30 days in rc_cache. With no SUREPASS_TOKEN set a
+// local stack answers from a deterministic mock; a hosted project refuses, so made-up
+// data can never pass for a real record.
 //
 // Secrets: SUREPASS_TOKEN, optional SUREPASS_BASE (default sandbox).
 
@@ -20,6 +21,7 @@ const db = createClient(
 
 const TOKEN = Deno.env.get("SUREPASS_TOKEN");
 const BASE = Deno.env.get("SUREPASS_BASE") ?? "https://sandbox.surepass.io";
+const LOCAL = (Deno.env.get("SUPABASE_URL") ?? "").startsWith("http://");
 const TTL_MS = 30 * 24 * 3600_000;
 const PER_USER_HOURLY = 20;
 
@@ -89,6 +91,7 @@ Deno.serve(async (req) => {
     return json({ plate, vehicle: hit.data, cached: true });
   }
 
+  if (!TOKEN && !LOCAL) return json({ error: "not_configured" }, 503);
   if (!TOKEN) return json({ plate, vehicle: mock(), cached: false, mock: true });
 
   if (overBudget(user.user.id)) return json({ error: "too_many_lookups" }, 429);

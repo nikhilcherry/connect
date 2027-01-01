@@ -246,10 +246,13 @@ class PlateDetector {
 
   static Future<PlateDetector> load() async {
     if (_shared != null) return _shared!;
+    return _shared = PlateDetector.fromBytes((await rootBundle.load(plateModelAsset)).buffer.asUint8List());
+  }
+
+  /// Also usable off the main isolate, where assets can't be loaded.
+  factory PlateDetector.fromBytes(Uint8List model) {
     OrtEnv.instance.init();
-    final bytes = (await rootBundle.load(plateModelAsset)).buffer.asUint8List();
-    final opts = OrtSessionOptions()..setIntraOpNumThreads(2);
-    return _shared = PlateDetector._(OrtSession.fromBuffer(bytes, opts));
+    return PlateDetector._(OrtSession.fromBuffer(model, OrtSessionOptions()..setIntraOpNumThreads(2)));
   }
 
   Future<List<PlateBox>> detect(Pixels px, {double minScore = 0.35}) async {

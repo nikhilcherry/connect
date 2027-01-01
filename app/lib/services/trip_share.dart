@@ -71,6 +71,15 @@ class TripShare {
     return t;
   }
 
+  /// Lets [f] open the location stream while a trip's listener is out of the way.
+  static Future<void> aroundRestart(Future<void> Function() f) async {
+    final sharing = _sub != null;
+    await _sub?.cancel();
+    _sub = null;
+    await f();
+    if (sharing && active.value != null) await _listen();
+  }
+
   static Future<void> stop() async {
     final t = active.value;
     await _sub?.cancel();

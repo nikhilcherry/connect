@@ -8,6 +8,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n.dart';
 import '../services/notifications.dart';
 import '../services/rc_mock.dart';
+import '../services/recovery.dart';
+import '../services/v2v.dart';
+import '../services/v2v_logic.dart';
 import '../services/whisper.dart';
 import 'models.dart';
 
@@ -55,9 +58,11 @@ class AppState extends ChangeNotifier {
   /// this phone keeps (parking, fuel log, documents, settings), then starts
   /// fresh as a new anonymous user.
   Future<void> deleteAccount() async {
+    await V2v.instance.stop();
     await _db.rpc('delete_my_account');
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+    await Recovery.clear();
     // The server no longer knows this user, so its logout call is refused
     // (403); the local session still has to go.
     try {
@@ -92,7 +97,8 @@ class AppState extends ChangeNotifier {
     try {
       // Without a limit, a connection that accepts and then stalls (a captive
       // portal, a dead tunnel) leaves the loading screen up for a minute.
-      await _signInAndLoad().timeout(_patience);
+      // Without an account there is nothing to wait long for: cars can connect without one.
+      await _signInAndLoad().timeout(_db.auth.currentSession == null ? const Duration(seconds: 6) : _patience);
     } catch (e) {
       debugPrint('bootstrap failed: $e');
       if (fromCopy || await _restoreCache()) {
@@ -164,6 +170,7 @@ class AppState extends ChangeNotifier {
       final tags = await _db.from('tags').select().eq('vehicle_id', vehicle!.id).order('created_at', ascending: false).limit(1);
       _rows['tag'] = tags.firstOrNull;
       tag = tags.isEmpty ? null : Tag.fromJson(tags.first);
+      await _ensureTag();
     } else {
       _rows['tag'] = null;
       tag = null;
@@ -178,6 +185,15 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     // The server answered, so anything this phone is carrying can go now.
     unawaited(WhisperStore.flush(deliverWhisper));
+  }
+
+  /// The car and its tag are two writes; if the signal dropped between them the
+  /// car was left with no tag for good. Make the missing one.
+  Future<void> _ensureTag() async {
+    if (tag != null || vehicle == null || vehicle!.owner != userId) return;
+    final row = await _db.from('tags').insert({'vehicle_id': vehicle!.id}).select().single();
+    _rows['tag'] = row;
+    tag = Tag.fromJson(row);
   }
 
   Vehicle? _activeAmong(List<Vehicle> all, SharedPreferences prefs) =>
@@ -463,8 +479,9 @@ class AppState extends ChangeNotifier {
       final row = await _db.from('vehicles').insert(fields).select().single();
       vehicle = Vehicle.fromJson(row);
       vehicles = [...vehicles, vehicle!];
-      final t = await _db.from('tags').insert({'vehicle_id': vehicle!.id}).select().single();
-      tag = Tag.fromJson(t);
+      _rows['vehicles'] = [...?(_rows['vehicles'] as List?), row];
+      await _ensureTag();
+      _saveSoon();
       // The first car has to start listening for alerts straight away, not
       // only after the next refresh.
       _subscribe();
@@ -472,9 +489,33 @@ class AppState extends ChangeNotifier {
       final row = await _db.from('vehicles').update(fields).eq('id', vehicle!.id).select().single();
       vehicle = Vehicle.fromJson(row);
       vehicles = [for (final v in vehicles) v.id == vehicle!.id ? vehicle! : v];
+      await _ensureTag();
     }
     await Notifications.scheduleExpiryReminders(vehicle);
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- recovery
+
+  /// Makes sure this phone holds a recovery code for this account. [fresh]
+  /// replaces the current one.
+  Future<void> ensureRecoveryCode({bool fresh = false}) async {
+    final id = userId;
+    if (id == null) return;
+    if (!fresh && Recovery.saved.value?.user == id) return;
+    final code = await _db.rpc('create_recovery_code') as String;
+    await Recovery.store(code, id);
+    if (fresh) await Recovery.setConfirmed(false);
+  }
+
+  /// Moves the account behind [code] to this phone. False for a wrong code.
+  Future<bool> recoverAccount(String code) async {
+    final ok = await _db.rpc('recover_account', params: {'p_code': Recovery.normalise(code)}) as bool;
+    if (!ok) return false;
+    await Recovery.store(Recovery.normalise(code), userId!);
+    await Recovery.setConfirmed(true);
+    await refresh();
+    return true;
   }
 
   // ---------------------------------------------------------------- "back by" status
@@ -596,9 +637,6 @@ class AppState extends ChangeNotifier {
     });
   }
 
-  /// RC details for a plate from the server's licensed provider. Without a
-  /// provider token, or with no signal, falls back to demo data so the flow
-  /// still runs. Never includes the owner's name from the server.
   /// Has the local vision model (on the laptop, through the `vehicle-vision`
   /// function) read a car or RC photo. Null when it can't be reached or
   /// answers nothing usable; callers fall back to on-device reading.
@@ -617,6 +655,9 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  /// RC details for a plate from the server's licensed provider. Without a
+  /// provider token, or with no signal, falls back to demo data so the flow
+  /// still runs (labs builds only). Never includes the owner's name.
   Future<RcRecord> lookupRc(String plate) async {
     try {
       final res = await _db.functions.invoke('rc-lookup', body: {'plate': plate});
@@ -693,6 +734,28 @@ class AppState extends ChangeNotifier {
   Future<bool> tripActive(String id) async {
     final row = await _db.from('trips').select('stopped, ends_at').eq('id', id).maybeSingle();
     return row != null && row['stopped'] != true && DateTime.parse(row['ends_at'] as String).isAfter(DateTime.now());
+  }
+
+  // ---------------------------------------------------------------- vehicle to vehicle
+
+  /// Starts or continues a drive; returns the code for the QR.
+  Future<String> v2vStart({required bool shareOnward}) async =>
+      await _db.rpc('v2v_start', params: {'p_vehicle': vehicle!.id, 'p_share_onward': shareOnward}) as String;
+
+  Future<bool> v2vJoin(String code) async => await _db.rpc('v2v_join', params: {'p_code': code}) != null;
+
+  Future<void> v2vUnlink(String id) => _db.rpc('v2v_unlink', params: {'p_sid': id});
+
+  Future<void> v2vStop() => _db.rpc('v2v_stop');
+
+  /// Reports this car and returns the ones around it; null when the drive is over.
+  Future<List<RemoteCar>?> v2vTick(Fix? f, {required bool braking, Hazard? hazard}) async {
+    final rows = await _db.rpc('v2v_tick', params: {
+      'p_lat': f?.lat, 'p_lng': f?.lng, 'p_accuracy': f?.accuracy, 'p_speed': f?.speed, 'p_heading': f?.heading,
+      'p_braking': braking, 'p_hazard': hazard?.wire,
+    }) as List<dynamic>?;
+    final now = DateTime.now();
+    return rows?.cast<Map<String, dynamic>>().map((r) => RemoteCar.fromJson(r, now)).toList();
   }
 
   // ---------------------------------------------------------------- family
